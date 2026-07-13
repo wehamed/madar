@@ -5,7 +5,6 @@
 
 document.addEventListener('DOMContentLoaded', function () {
     initMobileMenu();        // قائمة الموبايل (hamburger)
-    initNavDropdown();       // قائمة "عن الشركة" المنسدلة
     initEmploymentModal();   // Modal التوظيف العام (fetch)
     initLightbox();          // Lightbox الشهادات
     initScrollReveal();      // نظام الظهور الموحّد + العدّادات
@@ -89,7 +88,8 @@ function createDragSlider(root, options) {
         }
     }
     function restartHeroProgress() {
-        var scope = root.closest('.hero') || root;
+        var scope = root.closest('.hero');
+        if (!scope) return; // السلايدرات غير التابعة لـ Hero لا تحتاج شريط تقدّم
         var prog = scope.querySelector('.hero-progress');
         if (!prog) return;
         prog.classList.remove('is-running');
@@ -398,8 +398,8 @@ function initSmoothScroll() {
 
     document.querySelectorAll('a[href^="#"]').forEach(function (link) {
         var href = link.getAttribute('href');
-        if (href.length <= 1) return; // تجاهل الروابط الفارغة مثل "#"
         link.addEventListener('click', function (e) {
+            if (href === '#' || href.length <= 1) { e.preventDefault(); return; } // روابط مكانة: لا تقفز لأعلى
             var target = document.querySelector(href);
             if (!target) return;
             e.preventDefault();
@@ -423,44 +423,6 @@ function initHeaderScroll() {
 }
 
 /* =========================================================
-   initNavDropdown — قائمة "عن الشركة" المنسدلة
-   - تبديل الظهور عند الضغط (موبايل + وصولية)، وإغلاق عند الضغط خارجها.
-   - على سطح المكتب يظهر عند المرور (يتولاه CSS).
-   ========================================================= */
-function initNavDropdown() {
-    var dropdowns = document.querySelectorAll('.nav-has-dropdown');
-    dropdowns.forEach(function (li) {
-        var toggle = li.querySelector('.nav-dropdown-toggle');
-        if (!toggle) return;
-
-        toggle.addEventListener('click', function (e) {
-            e.stopPropagation();
-            var isOpen = li.classList.toggle('open');
-            toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-        });
-
-        // إغلاق القائمة الفرعية عند الضغط على أحد روابطها
-        li.querySelectorAll('.nav-dropdown a').forEach(function (link) {
-            link.addEventListener('click', function () {
-                li.classList.remove('open');
-                toggle.setAttribute('aria-expanded', 'false');
-            });
-        });
-    });
-
-    // إغلاق كل القوائم المنسدلة عند الضغط في أي مكان خارجها
-    document.addEventListener('click', function (e) {
-        dropdowns.forEach(function (li) {
-            if (!li.contains(e.target)) {
-                li.classList.remove('open');
-                var t = li.querySelector('.nav-dropdown-toggle');
-                if (t) t.setAttribute('aria-expanded', 'false');
-            }
-        });
-    });
-}
-
-/* =========================================================
    initEmploymentModal — Modal التوظيف العام
    - يُفتح من أي صفحة عبر [data-open-modal].
    - يُرسل عبر fetch بـ FormData إلى includes/apply-job.php ويستقبل JSON.
@@ -480,6 +442,7 @@ function initEmploymentModal() {
         lastFocused = document.activeElement;
         modal.classList.add('open');
         modal.setAttribute('aria-hidden', 'false');
+        modal.removeAttribute('inert');
         document.body.style.overflow = 'hidden';
         // أغلق قائمة الموبايل إن كانت مفتوحة
         var nav = document.getElementById('primaryNav');
@@ -494,6 +457,7 @@ function initEmploymentModal() {
     function closeModal() {
         modal.classList.remove('open');
         modal.setAttribute('aria-hidden', 'true');
+        modal.setAttribute('inert', '');
         document.body.style.overflow = '';
         if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
     }
@@ -583,8 +547,12 @@ function initLightbox() {
         var title = el.getAttribute('data-lb-title') || '';
         var desc = el.getAttribute('data-lb-desc') || '';
         var img = el.getAttribute('data-lb-img');
+        media.innerHTML = '';
         if (img) {
-            media.innerHTML = '<img src="' + img + '" alt="' + title.replace(/"/g, '') + '">';
+            var im = document.createElement('img');
+            im.src = img;
+            im.alt = title;
+            media.appendChild(im);
         } else {
             // لا صورة تجريبية: نعرض نصًا بديلًا
             media.textContent = title || 'صورة الشهادة';
@@ -598,11 +566,13 @@ function initLightbox() {
         show(i);
         box.classList.add('open');
         box.setAttribute('aria-hidden', 'false');
+        box.removeAttribute('inert');
         document.body.style.overflow = 'hidden';
     }
     function close() {
         box.classList.remove('open');
         box.setAttribute('aria-hidden', 'true');
+        box.setAttribute('inert', '');
         document.body.style.overflow = '';
         if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
     }

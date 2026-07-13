@@ -19,6 +19,7 @@ unset($_SESSION['form_old']);
 if (!isset($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
+$form_return_page = 'contact.php';
 
 include 'includes/header.php';
 ?>
@@ -101,7 +102,7 @@ include 'includes/header.php';
 
                     <div class="contact-mini-map">
                         <iframe
-                            src="https://maps.google.com/maps?q=24.7136,46.6753&t=&z=12&ie=UTF8&iwloc=&output=embed"
+                            src="https://www.openstreetmap.org/export/embed.html?bbox=46.6253%2C24.6736%2C46.7253%2C24.7536&layer=mapnik&marker=24.7136%2C46.6753"
                             title="موقع شركة الاتحاد للمقاولات والإنشاءات في الرياض"
                             loading="lazy"
                             referrerpolicy="no-referrer-when-downgrade"></iframe>
@@ -112,7 +113,7 @@ include 'includes/header.php';
     </section>
 
     <!-- Modal التوظيف (يُرسل عبر fetch بصيغة JSON إلى includes/apply-job.php) -->
-    <div class="modal" id="employmentModal" aria-hidden="true">
+    <div class="modal" id="employmentModal" aria-hidden="true" inert>
         <div class="modal-backdrop" data-close-modal></div>
         <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="employmentModalTitle">
             <button type="button" class="modal-close" data-close-modal aria-label="إغلاق">×</button>
@@ -163,7 +164,7 @@ include 'includes/header.php';
                 </div>
 
                 <!-- Honeypot: يخفى عن البشر -->
-                <div class="honeypot" aria-hidden="true">
+                <div class="honeypot" aria-hidden="true" inert>
                     <label for="company_url">اترك هذا الحقل فارغًا</label>
                     <input type="text" id="company_url" name="company_url" tabindex="-1" autocomplete="off">
                 </div>

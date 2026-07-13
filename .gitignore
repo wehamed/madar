@@ -1,0 +1,15 @@
+# نظام التشغيل / المحررات
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/
+
+# سجلات PHP ومخرجات التشغيل
+*.log
+
+# بيانات وقت التشغيل المرفوعة (نحتفظ بـ .htaccess الحامي)
+uploads/cv/*
+!uploads/cv/.htaccess
+data/

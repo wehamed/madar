@@ -11,6 +11,7 @@ $old = isset($_SESSION['form_old']) ? $_SESSION['form_old'] : [];
 unset($_SESSION['form_old']);
 $status = isset($_GET['status']) ? $_GET['status'] : '';
 $msg    = isset($_GET['msg']) ? htmlspecialchars(urldecode($_GET['msg']), ENT_QUOTES, 'UTF-8') : '';
+$form_return_page = 'index.php';
 
 $page_title = 'الرئيسية';
 $page_description = 'شركة الاتحاد للمقاولات والإنشاءات — نبني الثقة قبل أن نبني المباني. مقاولات عامة، صيانة مباني، ومشاريع بنية تحتية بأعلى معايير الجودة في المملكة.';
@@ -64,6 +65,7 @@ include 'includes/header.php';
                 <div class="about-video">
                     <video controls poster="assets/images/video-poster.svg" aria-label="فيديو تعريفي عن شركة الاتحاد">
                         <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
+                        <track kind="captions" srclang="ar" label="العربية" src="assets/videos/captions.vtt">
                         متصفحك لا يدعم تشغيل الفيديو.
                     </video>
                 </div>
@@ -245,7 +247,7 @@ include 'includes/header.php';
                     </div>
                     <div class="contact-mini-map">
                         <iframe
-                            src="https://maps.google.com/maps?q=24.7136,46.6753&t=&z=12&ie=UTF8&iwloc=&output=embed"
+                            src="https://www.openstreetmap.org/export/embed.html?bbox=46.6253%2C24.6736%2C46.7253%2C24.7536&layer=mapnik&marker=24.7136%2C46.6753"
                             title="موقع شركة الاتحاد للمقاولات والإنشاءات في الرياض"
                             loading="lazy"
                             referrerpolicy="no-referrer-when-downgrade"></iframe>

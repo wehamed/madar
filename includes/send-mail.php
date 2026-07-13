@@ -72,7 +72,8 @@ $body .= "الموضوع: " . ($subject !== '' ? $subject : '—') . "\n";
 $body .= "----------------------------------------\n";
 $body .= "الرسالة:\n$message\n";
 
-$headers = "From: $email\r\n";
+// From ثابت (الشركة) + Reply-To للمرسل (أفضل ممارسة، يتجنّب رفض السيرفر)
+$headers = "From: $to\r\n";
 $headers .= "Reply-To: $email\r\n";
 $headers .= "Content-Type: text/plain; charset=UTF-8\r\n";
 
@@ -81,12 +82,19 @@ $encodedSubject = '=?UTF-8?B?' . base64_encode($emailSubject) . '?=';
 
 $sent = @mail($to, $encodedSubject, $body, $headers);
 
+// صفحة الإرجاع (مسموح بها فقط لتفادي Open Redirect)
+$allowedReturn = ['index.php' => true, 'contact.php' => true];
+$returnPage = (isset($_POST['redirect_to']) && isset($allowedReturn[$_POST['redirect_to']]))
+    ? $_POST['redirect_to']
+    : 'contact.php';
+
 if ($sent) {
-    header('Location: ../contact.php?status=success');
+    header('Location: ../' . $returnPage . '?status=success');
     exit;
 }
 
-// فشل الإرسال: نرجع الخطأ ونحتفظ بالقيم
+// فشل الإرسال: نحتفظ بالرسالة في ملف آمن (spool) حتى لا تضيع، ثم نبلغ المستخدم
+spoolMessage($name, $email, $phone, $subject, $message);
 $_SESSION['form_old'] = [
     'name'    => $name,
     'email'   => $email,
@@ -94,5 +102,19 @@ $_SESSION['form_old'] = [
     'subject' => $subject,
     'message' => $message,
 ];
-header('Location: ../contact.php?status=error&msg=' . urlencode('تعذر إرسال الرسالة الآن، حاول لاحقًا أو تواصل معنا هاتفيًا.'));
+header('Location: ../' . $returnPage . '?status=error&msg=' . urlencode('تعذر إرسال الرسالة آنيًا (السيرفر غير مهيّأ للبريد)، لكن تم تسجيل رسالتك وسيتواصل معك فريقنا.'));
 exit;
+
+/**
+ * spoolMessage — يحفظ الرسالة في ملف داخل data/ محمي بـ .htaccess
+ * (احتياط عند تعذّر إرسال البريد، حتى لا تضيع الرسائل).
+ */
+function spoolMessage($name, $email, $phone, $subject, $message) {
+    $dir = __DIR__ . '/../data';
+    if (!is_dir($dir)) { @mkdir($dir, 0755, true); }
+    $ht = $dir . '/.htaccess';
+    if (!is_file($ht)) { @file_put_contents($ht, "Require all denied\nOptions -Indexes\n"); }
+    $file = $dir . '/inquiries.log';
+    $line = date('Y-m-d H:i:s') . " | $name | $email | $phone | $subject | $message\n";
+    @file_put_contents($file, $line, FILE_APPEND);
+}

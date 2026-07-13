@@ -34,6 +34,7 @@ $current = isset($current_page) ? $current_page : '';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>document.documentElement.classList.add('js');</script>
     <title><?php echo isset($page_title) ? $page_title . ' | شركة الاتحاد للمقاولات والإنشاءات' : 'شركة الاتحاد للمقاولات والإنشاءات'; ?></title>
     <meta name="description" content="<?php echo isset($page_description) ? $page_description : 'شركة الاتحاد للمقاولات والإنشاءات — مقاولات عامة، صيانة مباني ومرافق، ومشاريع بنية تحتية في المملكة العربية السعودية.'; ?>">
     <link rel="preconnect" href="https://fonts.googleapis.com">

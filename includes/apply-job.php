@@ -34,6 +34,13 @@ if (!empty($_POST['company_url'])) {
     exit;
 }
 
+// 2.5) حدّ بسيط لمنع إغراق المرفقات (rate limit: 10 ثوانٍ)
+$now = time();
+if (isset($_SESSION['last_cv_submit']) && ($now - (int) $_SESSION['last_cv_submit']) < 10) {
+    echo json_encode(['status' => 'error', 'message' => 'الرجاء الانتظار قليلًا قبل إرسال طلب جديد.']);
+    exit;
+}
+
 // 4) تنظيف المدخلات
 $name     = trim(htmlspecialchars($_POST['applicant_name']     ?? '', ENT_QUOTES, 'UTF-8'));
 $email    = trim(htmlspecialchars($_POST['applicant_email']    ?? '', ENT_QUOTES, 'UTF-8'));
@@ -66,10 +73,17 @@ if (!isset($_FILES['applicant_cv']) || $_FILES['applicant_cv']['error'] !== UPLO
 
     if (!array_key_exists($ext, $allowed)) {
         $errors[] = 'صيغة الملف غير مدعومة (استخدم PDF أو Word).';
-    } elseif ($mime !== $allowed[$ext]) {
-        $errors[] = 'نوع الملف غير مطابق للمحتوى.';
-    } elseif ($file['size'] > $maxSize) {
-        $errors[] = 'حجم الملف يتجاوز الحد المسموح (2MB).';
+    } else {
+        // بعض بيئات fileinfo تكتشف docx كـ application/zip — نسمح بذلك
+        $okMime = ($mime === $allowed[$ext]);
+        if (!$okMime && $ext === 'docx' && in_array($mime, ['application/zip', 'application/x-zip-compressed', 'application/octet-stream'], true)) {
+            $okMime = true;
+        }
+        if (!$okMime) {
+            $errors[] = 'نوع الملف غير مطابق للمحتوى.';
+        } elseif ($file['size'] > $maxSize) {
+            $errors[] = 'حجم الملف يتجاوز الحد المسموح (2MB).';
+        }
     }
 }
 
@@ -101,6 +115,7 @@ if ($fp) {
 }
 
 // 8) رد JSON بنجاح
+$_SESSION['last_cv_submit'] = time();
 echo json_encode([
     'status'  => 'success',
     'message' => 'تم استلام طلبك بنجاح، وسيتواصل معك فريق الموارد البشرية قريبًا.',

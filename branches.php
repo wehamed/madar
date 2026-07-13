@@ -115,7 +115,7 @@ include 'includes/header.php';
             </div>
             <div class="branch-map-wrap" data-reveal="fade-up">
                 <iframe
-                    src="https://maps.google.com/maps?q=24.7136,46.6753&t=&z=12&ie=UTF8&iwloc=&output=embed"
+                    src="https://www.openstreetmap.org/export/embed.html?bbox=46.6253%2C24.6736%2C46.7253%2C24.7536&layer=mapnik&marker=24.7136%2C46.6753"
                     title="خريطة موقع الفرع الرئيسي لشركة الاتحاد للمقاولات في الرياض"
                     loading="lazy"
                     referrerpolicy="no-referrer-when-downgrade"></iframe>

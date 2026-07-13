@@ -1,12 +1,6 @@
-# منع تنفيذ أي سكربتات PHP مرفوعة داخل مجلد السير الذاتية
-<Files *.php>
-    Require all denied
-</Files>
+# منع الوصول عبر الويب لكامل مجلد السير الذاتية والسجلات (بيانات شخصية PII)
+# PHP يستطيع القراءة/الكتابة عبر نظام الملفات بغض النظر عن هذا المنع.
+Require all denied
 
-# منع تصفح محتوى المجلد (directory listing)
+# منع تصفح محتوى المجلد (directory listing) احتياطيًا
 Options -Indexes
-
-# السماح بقراءة الملفات المرفقة فقط (للتنزيل) عبر خادم الويب
-<FilesMatch "\.(pdf|doc|docx)$">
-    Require all granted
-</FilesMatch>

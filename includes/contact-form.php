@@ -37,11 +37,12 @@
     </div>
 
     <!-- Honeypot: يخفى عن البشر، أي بوت يملأه فيُرفض -->
-    <div class="honeypot" aria-hidden="true">
+    <div class="honeypot" aria-hidden="true" inert>
         <label for="website_url">اترك هذا الحقل فارغًا</label>
         <input type="text" id="website_url" name="website_url" tabindex="-1" autocomplete="off">
     </div>
 
     <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['csrf_token']; ?>">
+    <input type="hidden" name="redirect_to" value="<?php echo isset($form_return_page) ? htmlspecialchars($form_return_page, ENT_QUOTES, 'UTF-8') : 'contact.php'; ?>">
     <button type="submit" class="btn btn-primary">إرسال الرسالة</button>
 </form>

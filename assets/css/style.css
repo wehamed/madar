@@ -384,21 +384,6 @@ select:focus-visible {
   background: var(--amber-500);
   z-index: 5;
 }
-.hero-layers {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-}
-.hero-layer {
-  position: absolute;
-  top: -8%; left: -8%;
-  width: 116%; height: 116%;
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  will-change: transform;
-}
 .hero-content {
   position: relative;
   z-index: 6;
@@ -428,15 +413,6 @@ select:focus-visible {
 }
 .hero-curve path { fill: var(--white); }
 
-/* ---------- About brief ---------- */
-.about-brief {
-  display: grid;
-  gap: var(--space-3);
-  align-items: center;
-}
-@media (min-width: 768px) {
-  .about-brief { grid-template-columns: 1.4fr 1fr; }
-}
 .section-head { margin-bottom: var(--space-4); }
 .section-head .eyebrow {
   display: inline-block;
@@ -545,43 +521,6 @@ select:focus-visible {
 }
 .project-card-body .btn { margin-top: auto; align-self: flex-start; }
 
-/* ---------- Branches mini ---------- */
-.branches-mini {
-  text-align: center;
-}
-.branches-mini .big-number {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(3rem, 10vw, 6rem);
-  color: var(--amber-500);
-  line-height: 1;
-  display: block;
-}
-.branches-mini .big-label {
-  font-size: 1.2rem;
-  color: var(--white);
-  font-family: var(--font-display);
-  font-weight: 700;
-}
-
-/* ---------- Final CTA ---------- */
-.cta-final {
-  text-align: center;
-  background: linear-gradient(135deg, var(--steel-700), var(--navy-900));
-  color: var(--white);
-  border-radius: var(--radius);
-  padding: var(--space-7) var(--space-3);
-}
-.cta-final h2 { color: var(--white); }
-.cta-final .cta-phone {
-  display: inline-block;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 1.8rem;
-  color: var(--amber-500);
-  margin: var(--space-2) 0 var(--space-3);
-}
-
 /* =========================================================
    صفحات داخلية مشتركة: Page Header + Breadcrumb
    ========================================================= */
@@ -619,20 +558,6 @@ select:focus-visible {
 }
 .vm-card h2 { font-size: 1.5rem; }
 .vm-card p { margin: 0; }
-
-/* ---------- Chairman ---------- */
-.chairman {
-  display: grid; gap: var(--space-3); align-items: center;
-}
-@media (min-width: 768px) { .chairman { grid-template-columns: 220px 1fr; } }
-.chairman .img-ph { aspect-ratio: 1 / 1; border-radius: var(--radius); }
-.chairman blockquote {
-  margin: 0; font-family: var(--font-display); font-weight: 500;
-  font-size: 1.3rem; color: var(--navy-900); line-height: 1.6;
-  border-inline-start: 4px solid var(--amber-500); padding-inline-start: var(--space-3);
-}
-.chairman .chairman-name { font-weight: 800; margin-top: var(--space-2); }
-.chairman .chairman-role { color: var(--concrete-400); font-size: .95rem; }
 
 /* ---------- Stats / Counters ---------- */
 .stats-grid {
@@ -806,7 +731,8 @@ textarea.form-control { resize: vertical; min-height: 130px; }
    الحالة الابتدائية opacity:0 في CSS نفسه (من غير ما JS يضيفها)
    عشان ما يحصلش flash للمحتوى قبل ما JS يشتغل.
    ========================================================= */
-[data-reveal] {
+/* يُخفى فقط عند تفعيل JS (class "js" على <html>)؛ لو فشل JS يبقى المحتوى ظاهرًا */
+.js [data-reveal] {
   opacity: 0;
   transition: opacity var(--reveal-duration) var(--reveal-easing), transform var(--reveal-duration) var(--reveal-easing);
   transition-delay: calc(var(--reveal-index, 0) * 80ms);
@@ -855,18 +781,22 @@ textarea.form-control { resize: vertical; min-height: 130px; }
 .slider.is-dragging .slider-track { cursor: grabbing; }
 
 .slider-dots {
-  display: flex; gap: 8px; justify-content: center;
+  position: relative; z-index: 4; /* فوق طبقة التظليل في الـ Hero */
+  display: flex; gap: 12px; justify-content: center;
   margin-top: var(--space-3);
 }
 .slider-dot {
-  width: 10px; height: 10px; padding: 0; border: none; border-radius: 50%;
+  width: 24px; height: 24px; padding: 0; border: none; border-radius: 50%;
   background: rgba(11,37,69,.22); cursor: pointer; transition: var(--transition);
 }
-.slider-dot.is-active { background: var(--amber-500); width: 24px; border-radius: 6px; }
+.slider-dot.is-active { background: var(--amber-500); width: 40px; border-radius: 12px; }
 .slider-dot:focus-visible { outline: 3px solid var(--amber-500); outline-offset: 2px; }
 
-/* --- Hero slider (خلفية ممتلئة) --- */
-.hero-slider { position: absolute; inset: 0; z-index: 1; }
+/* --- Hero slider (خلفية ممتلئة) ---
+   لا نضع z-index هنا عمدًا حتى لا يُنشئ السلايدر "سياق تراص" يسجن
+   الأسهم/النقاط تحتها. الشرائح (z-index تلقائي = 0) تبقى أسفل طبقة
+   التظليل (.hero-shade z-index 3)، بينما الأسهم z-index 4 تظهر فوقها. */
+.hero-slider { position: absolute; inset: 0; }
 .hero-slider .slider-track { height: 100%; }
 .hero-slide {
   width: 100%; height: 100%;
@@ -887,32 +817,6 @@ textarea.form-control { resize: vertical; min-height: 130px; }
 }
 .about-video video { display: block; width: 100%; height: auto; }
 @media (min-width: 860px) { .about-video-sec { grid-template-columns: 1fr 1fr; } }
-
-/* --- قسم بريك داكن: كلمة رئيس مجلس الإدارة --- */
-.home-break {
-  background-color: var(--navy-900);
-  background-image:
-    repeating-linear-gradient(45deg, rgba(255,255,255,.04) 0, rgba(255,255,255,.04) 1px, transparent 1px, transparent 12px);
-  color: var(--white);
-  padding-block: var(--space-8);
-}
-.home-break::before {
-  content: ""; position: absolute; inset-inline-start: 0; top: 0; bottom: 0;
-  width: 4px; background: var(--amber-500);
-}
-.home-break-inner {
-  display: grid; gap: var(--space-4); align-items: center;
-}
-.home-break-inner .img-ph { aspect-ratio: 4/3; border-radius: var(--radius); }
-.home-break blockquote {
-  margin: 0; font-family: var(--font-display); font-weight: 500;
-  font-size: clamp(1.2rem, 3vw, 1.8rem); line-height: 1.6; color: var(--white);
-  border-inline-start: 4px solid var(--amber-500); padding-inline-start: var(--space-3);
-}
-.home-break .break-name { font-weight: 800; margin-top: var(--space-2); color: var(--white); }
-.home-break .break-role { color: var(--concrete-400); font-size: .95rem; }
-.home-break .btn-outline { margin-top: var(--space-3); }
-@media (min-width: 860px) { .home-break-inner { grid-template-columns: 320px 1fr; } .home-break { position: relative; } }
 
 /* --- شرائح الشعارات (شركاء النجاح / من عملائنا) --- */
 .logo-slider { padding-inline: 30px; }
@@ -944,31 +848,14 @@ textarea.form-control { resize: vertical; min-height: 130px; }
 .clients-section .slider-arrow:hover { background: var(--amber-500); color: var(--navy-900); }
 
 /* =========================================================
-   تعديلات الهيدر: قائمة منسدلة + زر Modal + خط تحت الروابط
+   تعديلات الهيدر: خط متحرك تحت روابط التنقل
    ========================================================= */
 
-/* زر "التوظيف" داخل الهيدر يبدو كرابط تنقّل عادي */
-.nav-modal-trigger {
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: 1rem;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  color: rgba(255,255,255,.85);
-  padding: 8px 14px;
-  border-radius: var(--radius-sm);
-  transition: color var(--transition), background var(--transition);
-}
-.nav-modal-trigger:hover { color: var(--white); background: rgba(255,255,255,.05); }
-
 /* خط متحرك تحت روابط التنقل (عرض 0 → 100%) */
-.primary-nav a,
-.nav-modal-trigger {
+.primary-nav a {
   position: relative;
 }
-.primary-nav a::after,
-.nav-modal-trigger::after {
+.primary-nav a::after {
   content: "";
   position: absolute;
   inset-inline-start: 14px;
@@ -981,83 +868,15 @@ textarea.form-control { resize: vertical; min-height: 130px; }
   transition: transform var(--transition);
 }
 .primary-nav a:hover::after,
-.primary-nav a.active::after,
-.nav-modal-trigger:hover::after {
+.primary-nav a.active::after {
   transform: scaleX(1);
 }
 .primary-nav a.active { color: var(--navy-900); background: var(--amber-500); }
 .primary-nav a.active::after { background: var(--navy-900); }
 
-/* القائمة المنسدلة "عن الشركة" */
-.nav-has-dropdown { position: relative; }
-.nav-dropdown-toggle {
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: 1rem;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  color: rgba(255,255,255,.85);
-  padding: 8px 14px;
-  border-radius: var(--radius-sm);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  transition: color var(--transition), background var(--transition);
-}
-.nav-dropdown-toggle:hover { color: var(--white); background: rgba(255,255,255,.05); }
-.nav-caret {
-  width: 7px; height: 7px;
-  border-inline-end: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: rotate(45deg);
-  margin-top: -3px;
-  transition: transform var(--transition);
-}
-.nav-has-dropdown.open .nav-caret,
-.nav-has-dropdown:focus-within .nav-caret { transform: rotate(-135deg); margin-top: 2px; }
-
-.nav-dropdown {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: none;
-}
-.nav-has-dropdown.open .nav-dropdown { display: block; }
-.nav-dropdown a {
-  display: block;
-  padding: 12px 18px;
-  color: rgba(255,255,255,.85);
-  font-family: var(--font-display);
-  font-weight: 500;
-  border-inline-start: 3px solid transparent;
-}
-.nav-dropdown a:hover { color: var(--white); background: rgba(255,255,255,.06); border-inline-start-color: var(--amber-500); }
-.nav-dropdown a.active { color: var(--white); background: rgba(232,163,61,.15); border-inline-start-color: var(--amber-500); }
-
-/* شاشات سطح المكتب: إظهار المنسدلة عند المرور + محاذاة */
-@media (min-width: 768px) {
-  .nav-has-dropdown .nav-dropdown {
-    position: absolute;
-    inset-inline-start: 0;
-    top: calc(100% + 6px);
-    min-width: 220px;
-    background: var(--navy-900);
-    border: 1px solid rgba(255,255,255,.08);
-    border-radius: var(--radius-sm);
-    box-shadow: var(--shadow);
-    overflow: hidden;
-    z-index: 120;
-  }
-  .nav-has-dropdown:hover .nav-dropdown { display: block; }
-  .nav-caret { transform: rotate(45deg); }
-}
-
 /* =========================================================
    Project / Chairman Overlay — النص + الزرار فوق الصورة بـ gradient
    ========================================================= */
-.project-card { background: transparent; box-shadow: none; }
-.project-card:hover { transform: none; box-shadow: none; }
 .project-media {
   position: relative;
   display: block;
