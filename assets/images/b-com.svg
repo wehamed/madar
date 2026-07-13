@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3E6585"/><stop offset="1" stop-color="#1B4B7A"/>
+    </linearGradient>
+    <pattern id="win" width="34" height="30" patternUnits="userSpaceOnUse">
+      <rect width="34" height="30" fill="#214c74"/>
+      <rect x="9" y="7" width="16" height="14" fill="#E8A33D" opacity="0.45"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="600" fill="url(#sky)"/>
+  <g fill="url(#win)">
+    <rect x="120" y="170" width="560" height="430"/>
+  </g>
+  <rect x="120" y="120" width="560" height="50" fill="#0B2545" opacity="0.6"/>
+  <rect x="0" y="560" width="800" height="40" fill="#0B2545" opacity="0.5"/>
+</svg>

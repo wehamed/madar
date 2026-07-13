@@ -1,0 +1,12 @@
+# منع تنفيذ أي سكربتات PHP مرفوعة داخل مجلد السير الذاتية
+<Files *.php>
+    Require all denied
+</Files>
+
+# منع تصفح محتوى المجلد (directory listing)
+Options -Indexes
+
+# السماح بقراءة الملفات المرفقة فقط (للتنزيل) عبر خادم الويب
+<FilesMatch "\.(pdf|doc|docx)$">
+    Require all granted
+</FilesMatch>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3E6585"/><stop offset="1" stop-color="#0B2545"/>
+    </linearGradient>
+    <pattern id="win" width="24" height="32" patternUnits="userSpaceOnUse">
+      <rect width="24" height="32" fill="#16365c"/>
+      <rect x="5" y="7" width="12" height="16" fill="#E8A33D" opacity="0.5"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="600" fill="url(#sky)"/>
+  <g fill="url(#win)" opacity="0.85">
+    <rect x="120" y="200" width="180" height="400"/>
+    <rect x="500" y="240" width="180" height="360"/>
+  </g>
+  <g stroke="#E8A33D" stroke-width="5" opacity="0.8" fill="none">
+    <path d="M120 360 H680"/>
+    <path d="M300 360 V200 M300 360 V240"/>
+  </g>
+  <rect x="0" y="560" width="800" height="40" fill="#0B2545" opacity="0.5"/>
+</svg>
