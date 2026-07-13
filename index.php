@@ -17,6 +17,14 @@ $page_title = 'الرئيسية';
 $page_description = 'شركة الاتحاد للمقاولات والإنشاءات — نبني الثقة قبل أن نبني المباني. مقاولات عامة، صيانة مباني، ومشاريع بنية تحتية بأعلى معايير الجودة في المملكة.';
 $current_page = 'home';
 include 'includes/header.php';
+
+$hero_gradients = [
+    'linear-gradient(135deg, #0B2545 0%, #1B4B7A 100%)',
+    'linear-gradient(135deg, #13395E 0%, #3E6585 100%)',
+    'linear-gradient(135deg, #0B2545 0%, #E8A33D 120%)',
+];
+$hero_slides = C('home.hero_slides', []);
+$home_projects = array_slice(C('projects.items', []), 0, 4);
 ?>
 <main>
     <!-- 1) Hero (سلايدر صور قابل للسحب + حركة تلقائية) -->
@@ -24,10 +32,9 @@ include 'includes/header.php';
         <div class="hero-slider slider" data-slider data-autoplay="4500" data-perview="1"
              aria-roledescription="carousel" aria-label="صور الرئيسية">
             <div class="slider-track">
-                <!-- صور تجريبية (SVG معمارية على هوية الموقع) — استبدلها لاحقًا بصور حقيقية -->
-                <div class="hero-slide" style="background-image: url('assets/images/hero-1.svg'), linear-gradient(135deg, #0B2545 0%, #1B4B7A 100%);"></div>
-                <div class="hero-slide" style="background-image: url('assets/images/hero-2.svg'), linear-gradient(135deg, #13395E 0%, #3E6585 100%);"></div>
-                <div class="hero-slide" style="background-image: url('assets/images/hero-3.svg'), linear-gradient(135deg, #0B2545 0%, #E8A33D 120%);"></div>
+                <?php foreach ($hero_slides as $i => $slide): ?>
+                <div class="hero-slide" style="background-image: url('<?php echo htmlspecialchars($slide['image'], ENT_QUOTES, 'UTF-8'); ?>'), <?php echo $hero_gradients[$i % count($hero_gradients)]; ?>;"></div>
+                <?php endforeach; ?>
             </div>
             <button class="slider-arrow slider-prev" type="button" aria-label="السابق">‹</button>
             <button class="slider-arrow slider-next" type="button" aria-label="التالي">›</button>
@@ -43,15 +50,15 @@ include 'includes/header.php';
         </svg>
 
         <div class="container hero-content">
-            <h1 class="hero-title">نبني الثقة قبل أن نبني المباني</h1>
-            <p class="hero-sub">شركة الاتحاد للمقاولات والإنشاءات — شريكك في المقاولات العامة، صيانة المباني والمرافق، ومشاريع البنية التحتية بأعلى معايير الجودة والسلامة.</p>
-            <a href="contact.php" class="btn btn-primary">تواصل معنا</a>
+            <h1 class="hero-title"><?php echo htmlspecialchars(C('home.hero_title'), ENT_QUOTES, 'UTF-8'); ?></h1>
+            <p class="hero-sub"><?php echo htmlspecialchars(C('home.hero_sub'), ENT_QUOTES, 'UTF-8'); ?></p>
+            <a href="<?php echo htmlspecialchars(C('home.hero_cta_link', 'contact.php'), ENT_QUOTES, 'UTF-8'); ?>" class="btn btn-primary"><?php echo htmlspecialchars(C('home.hero_cta', 'تواصل معنا'), ENT_QUOTES, 'UTF-8'); ?></a>
         </div>
 
         <!-- شريط تقدّم الأتمتة (يتزامن مع مدة الـ autoplay) -->
         <span class="hero-progress" aria-hidden="true"></span>
 
-        <!-- القوس المعماري (Skyline/أقواس إسلامية) — العنصر المميز الجديد، م reverse اتجاهه لأعلى داخل الـ Hero -->
+        <!-- القوس المعماري (Skyline/أقواس إسلامية) -->
         <svg class="hero-curve" data-parallax="0.06" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
             <path d="M0,120 L0,100 Q40,45 90,15 Q140,45 180,100 Q220,45 270,15 Q320,45 360,100 Q400,45 450,15 Q500,45 540,100 Q580,45 630,15 Q680,45 720,100 Q760,45 810,15 Q860,45 900,100 Q940,45 990,15 Q1040,45 1080,100 Q1120,45 1170,15 Q1220,45 1260,100 Q1300,45 1350,15 Q1400,45 1440,100 L1440,120 Z"></path>
         </svg>
@@ -61,9 +68,8 @@ include 'includes/header.php';
     <section class="section-pad">
         <div class="container about-video-sec">
             <div data-reveal="zoom-in">
-                <!-- TODO: استبدل بفيديو تعريفي حقيقي (poster + ملف mp4) -->
                 <div class="about-video">
-                    <video controls preload="none" poster="assets/images/video-poster.svg" aria-label="فيديو تعريفي عن شركة الاتحاد">
+                    <video controls preload="none" poster="<?php echo htmlspecialchars(C('home.video_poster', 'assets/images/video-poster.svg'), ENT_QUOTES, 'UTF-8'); ?>" aria-label="فيديو تعريفي عن شركة الاتحاد">
                         <source src="assets/videos/about.mp4" type="video/mp4">
                         <track kind="captions" srclang="ar" label="العربية" src="assets/videos/captions.vtt">
                         متصفحك لا يدعم تشغيل الفيديو.
@@ -75,17 +81,15 @@ include 'includes/header.php';
                     <span class="eyebrow">من نحن</span>
                     <h2>قصة شركة الاتحاد</h2>
                 </div>
-                <p data-reveal="fade-up">نحن شركة مقاولات وإنشاءات خليجية نعمل بشغف واحترافية منذ سنوات في تنفيذ المشاريع السكنية والتجارية والصناعية. نجمع بين الخبرة الهندسية والكوادر الوطنية المؤهلة لتقديم حلول إنشائية متكاملة.</p>
+                <p data-reveal="fade-up"><?php echo htmlspecialchars(C('home.about_story'), ENT_QUOTES, 'UTF-8'); ?></p>
                 <div class="vm-grid" data-reveal="fade-up">
                     <div class="vm-card">
                         <h2>رؤيتنا</h2>
-                        <!-- TODO: استبدل بالرؤية الحقيقية -->
-                        <p>أن نكون الخيار الأول والأكثر موثوقية في قطاع المقاولات والإنشاءات بالمنطقة.</p>
+                        <p><?php echo htmlspecialchars(C('home.vision'), ENT_QUOTES, 'UTF-8'); ?></p>
                     </div>
                     <div class="vm-card">
                         <h2>رسالتنا</h2>
-                        <!-- TODO: استبدل بالرسالة الحقيقية -->
-                        <p>تقديم حلول إنشائية متكاملة بأعلى معايير الجودة والسلامة والالتزام بالمواعيد.</p>
+                        <p><?php echo htmlspecialchars(C('home.mission'), ENT_QUOTES, 'UTF-8'); ?></p>
                     </div>
                 </div>
                 <a href="about.php" class="btn btn-ghost" data-reveal="fade-up" style="margin-top: var(--space-2);">اقرأ المزيد</a>
@@ -102,46 +106,18 @@ include 'includes/header.php';
             </div>
             <div class="slider projects-slider" data-slider data-perview="3" aria-roledescription="carousel" aria-label="مشاريع الشركة">
                 <div class="slider-track">
+                    <?php foreach ($home_projects as $p): ?>
                     <article class="project-card tilt">
-                        <a class="project-media" href="projects.php" aria-label="تفاصيل برج الاتحاد السكني">
-                            <span class="img-ph ph-img" data-label="صورة المشروع" role="img" aria-label="صورة مشروع برج الاتحاد السكني" style="background-image: url('assets/images/b-res.svg'), linear-gradient(135deg, #1B4B7A, #0B2545);"></span>
+                        <a class="project-media" href="projects.php" aria-label="تفاصيل <?php echo htmlspecialchars($p['title'], ENT_QUOTES, 'UTF-8'); ?>">
+                            <span class="img-ph ph-img" data-label="صورة المشروع" role="img" aria-label="صورة مشروع <?php echo htmlspecialchars($p['title'], ENT_QUOTES, 'UTF-8'); ?>" style="background-image: url('<?php echo htmlspecialchars($p['image'], ENT_QUOTES, 'UTF-8'); ?>'), linear-gradient(135deg, #1B4B7A, #0B2545);"></span>
                             <span class="project-overlay">
-                                <span class="project-loc">📍 الرياض</span>
-                                <h3>برج الاتحاد السكني</h3>
+                                <span class="project-loc"><?php echo htmlspecialchars($p['location'], ENT_QUOTES, 'UTF-8'); ?></span>
+                                <h3><?php echo htmlspecialchars($p['title'], ENT_QUOTES, 'UTF-8'); ?></h3>
                                 <span class="btn btn-ghost project-cta">التفاصيل</span>
                             </span>
                         </a>
                     </article>
-                    <article class="project-card tilt">
-                        <a class="project-media" href="projects.php" aria-label="تفاصيل مركز المدينة التجاري">
-                            <span class="img-ph ph-img" data-label="صورة المشروع" role="img" aria-label="صورة مشروع مركز المدينة التجاري" style="background-image: url('assets/images/b-com.svg'), linear-gradient(135deg, #3E6585, #1B4B7A);"></span>
-                            <span class="project-overlay">
-                                <span class="project-loc">📍 جدة</span>
-                                <h3>مركز المدينة التجاري</h3>
-                                <span class="btn btn-ghost project-cta">التفاصيل</span>
-                            </span>
-                        </a>
-                    </article>
-                    <article class="project-card tilt">
-                        <a class="project-media" href="projects.php" aria-label="تفاصيل طريق الميناء السريع">
-                            <span class="img-ph ph-img" data-label="صورة المشروع" role="img" aria-label="صورة مشروع طريق الميناء" style="background-image: url('assets/images/b-inf.svg'), linear-gradient(135deg, #1B4B7A, #0B2545);"></span>
-                            <span class="project-overlay">
-                                <span class="project-loc">📍 الدمام</span>
-                                <h3>طريق الميناء السريع</h3>
-                                <span class="btn btn-ghost project-cta">التفاصيل</span>
-                            </span>
-                        </a>
-                    </article>
-                    <article class="project-card tilt">
-                        <a class="project-media" href="projects.php" aria-label="تفاصيل محطة معالجة المياه">
-                            <span class="img-ph ph-img" data-label="صورة المشروع" role="img" aria-label="صورة مشروع محطة المعالجة" style="background-image: url('assets/images/b-inf.svg'), linear-gradient(135deg, #3E6585, #0B2545);"></span>
-                            <span class="project-overlay">
-                                <span class="project-loc">📍 أبها</span>
-                                <h3>محطة معالجة المياه</h3>
-                                <span class="btn btn-ghost project-cta">التفاصيل</span>
-                            </span>
-                        </a>
-                    </article>
+                    <?php endforeach; ?>
                 </div>
                 <button class="slider-arrow slider-prev" type="button" aria-label="السابق">‹</button>
                 <button class="slider-arrow slider-next" type="button" aria-label="التالي">›</button>
@@ -161,12 +137,9 @@ include 'includes/header.php';
             </div>
             <div class="slider logo-slider" data-slider data-perview="4" aria-roledescription="carousel" aria-label="شركاء النجاح">
                 <div class="slider-track">
-                    <div class="logo-item">شركة الأفق</div>
-                    <div class="logo-item">مجموعة البناء</div>
-                    <div class="logo-item">مصانع الحديد</div>
-                    <div class="logo-item">هيئة التطوير</div>
-                    <div class="logo-item">شركة الراجحي</div>
-                    <div class="logo-item">مؤسسة المدى</div>
+                    <?php foreach (C('home.partners', []) as $logo): ?>
+                    <div class="logo-item"><?php echo htmlspecialchars($logo, ENT_QUOTES, 'UTF-8'); ?></div>
+                    <?php endforeach; ?>
                 </div>
                 <button class="slider-arrow slider-prev" type="button" aria-label="السابق">‹</button>
                 <button class="slider-arrow slider-next" type="button" aria-label="التالي">›</button>
@@ -183,12 +156,9 @@ include 'includes/header.php';
             </div>
             <div class="slider logo-slider" data-slider data-perview="4" aria-roledescription="carousel" aria-label="من عملائنا">
                 <div class="slider-track">
-                    <div class="logo-item">أمانة الرياض</div>
-                    <div class="logo-item">صحة المنطقة</div>
-                    <div class="logo-item">تعليم الشرقية</div>
-                    <div class="logo-item">بلدية جدة</div>
-                    <div class="logo-item">شركة الكهرباء</div>
-                    <div class="logo-item">مجموعة المياه</div>
+                    <?php foreach (C('home.clients', []) as $logo): ?>
+                    <div class="logo-item"><?php echo htmlspecialchars($logo, ENT_QUOTES, 'UTF-8'); ?></div>
+                    <?php endforeach; ?>
                 </div>
                 <button class="slider-arrow slider-prev" type="button" aria-label="السابق">‹</button>
                 <button class="slider-arrow slider-next" type="button" aria-label="التالي">›</button>
@@ -219,35 +189,33 @@ include 'includes/header.php';
                         <span class="ci-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></span>
                         <div>
                             <strong>العنوان</strong><br>
-                            <!-- TODO: العنوان الحقيقي -->
-                            حي العليا، طريق الملك فهد، برج الاتحاد، الرياض.
+                            <?php echo htmlspecialchars(C('site.address'), ENT_QUOTES, 'UTF-8'); ?>
                         </div>
                     </div>
                     <div class="contact-info-item">
                         <span class="ci-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.6A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.4-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></span>
                         <div>
                             <strong>الهاتف</strong><br>
-                            <a href="tel:+966000000000">+966 00 000 0000</a>
+                            <a href="<?php echo htmlspecialchars(C('site.phone_href', 'tel:+966000000000'), ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars(C('site.phone'), ENT_QUOTES, 'UTF-8'); ?></a>
                         </div>
                     </div>
                     <div class="contact-info-item">
                         <span class="ci-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
                         <div>
                             <strong>البريد الإلكتروني</strong><br>
-                            <a href="mailto:info@example.com">info@example.com</a>
+                            <a href="mailto:<?php echo htmlspecialchars(C('site.email'), ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars(C('site.email'), ENT_QUOTES, 'UTF-8'); ?></a>
                         </div>
                     </div>
                     <div class="contact-info-item">
                         <span class="ci-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
                         <div>
                             <strong>ساعات العمل</strong><br>
-                            <!-- TODO: ساعات العمل الحقيقية -->
-                            الأحد–الخميس: 8 ص–5 م | الجمعة–السبت: مغلق
+                            <?php echo htmlspecialchars(C('site.hours'), ENT_QUOTES, 'UTF-8'); ?>
                         </div>
                     </div>
                     <div class="contact-mini-map">
                         <iframe
-                            src="https://www.openstreetmap.org/export/embed.html?bbox=46.6253%2C24.6736%2C46.7253%2C24.7536&layer=mapnik&marker=24.7136%2C46.6753"
+                            src="<?php echo htmlspecialchars(C('site.map_embed'), ENT_QUOTES, 'UTF-8'); ?>"
                             title="موقع شركة الاتحاد للمقاولات والإنشاءات في الرياض"
                             loading="lazy"
                             referrerpolicy="no-referrer-when-downgrade"></iframe>

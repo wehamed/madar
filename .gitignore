@@ -12,4 +12,9 @@ Thumbs.db
 # بيانات وقت التشغيل المرفوعة (نحتفظ بـ .htaccess الحامي)
 uploads/cv/*
 !uploads/cv/.htaccess
-data/
+uploads/content/*
+!uploads/content/.htaccess
+
+# إعدادات لوحة التحكم الخاصة: تجاهل الهاش والسجلات، مع الإبقاء على content.json
+data/admin.php
+data/inquiries.log

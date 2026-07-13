@@ -16,6 +16,7 @@ if (session_status() === PHP_SESSION_NONE) {
 if (!isset($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
+require_once __DIR__ . '/content.php';
 
 // كل عنصر: رابط صفحة عادية، يُحدَّد نشطه عبر 'key'
 $nav_items = [
@@ -51,7 +52,7 @@ $current = isset($current_page) ? $current_page : '';
         <div class="container header-inner">
             <a class="brand" href="index.php" aria-label="الصفحة الرئيسية — شركة الاتحاد للمقاولات والإنشاءات">
                 <span class="brand-mark" aria-hidden="true"></span>
-                <span class="brand-text">الاتحاد<small>للمقاولات والإنشاءات</small></span>
+                <span class="brand-text"><?php echo htmlspecialchars(C('site.brand'), ENT_QUOTES, 'UTF-8'); ?><small><?php echo htmlspecialchars(C('site.brand_sub'), ENT_QUOTES, 'UTF-8'); ?></small></span>
             </a>
 
             <button class="nav-toggle" id="navToggle" aria-label="فتح أو إغلاق القائمة" aria-expanded="false" aria-controls="primaryNav">

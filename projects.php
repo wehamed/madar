@@ -6,6 +6,8 @@ $page_title = 'مشاريعنا';
 $page_description = 'معرض مشاريع شركة الاتحاد للمقاولات والإنشاءات: مبانٍ حكومية، مشاريع بنية تحتية، وأعمال صيانة في مدن المملكة.';
 $current_page = 'projects';
 include 'includes/header.php';
+
+$projects = C('projects.items', []);
 ?>
 <main>
     <!-- 1) Page Header + Breadcrumb -->
@@ -41,113 +43,22 @@ include 'includes/header.php';
                 <h2>مشاريعنا المنجزة</h2>
             </div>
             <div class="projects-grid" id="projectsGrid">
-                <article class="project-card tilt" data-category="government" data-reveal="fade-up">
-                    <a class="project-media" href="projects.php" aria-label="تفاصيل مجمع الوزارة الإداري">
-                        <span class="img-ph ph-img" data-label="صورة المشروع" role="img" aria-label="صورة مجمع الوزارة الإداري"></span>
+                <?php foreach ($projects as $p): ?>
+                <article class="project-card tilt" data-category="<?php echo htmlspecialchars($p['category'], ENT_QUOTES, 'UTF-8'); ?>" data-reveal="fade-up">
+                    <a class="project-media" href="projects.php" aria-label="تفاصيل <?php echo htmlspecialchars($p['title'], ENT_QUOTES, 'UTF-8'); ?>">
+                        <span class="img-ph ph-img" data-label="صورة المشروع" role="img" aria-label="صورة <?php echo htmlspecialchars($p['title'], ENT_QUOTES, 'UTF-8'); ?>" style="background-image: url('<?php echo htmlspecialchars($p['image'], ENT_QUOTES, 'UTF-8'); ?>'), linear-gradient(135deg, #1B4B7A, #0B2545);"></span>
                         <span class="project-overlay">
-                            <span class="project-loc">📍 الرياض، المملكة العربية السعودية</span>
-                            <span class="eyebrow">مباني حكومية</span>
-                            <h3>مجمع الوزارة الإداري</h3>
+                            <span class="project-loc"><?php echo htmlspecialchars($p['location'], ENT_QUOTES, 'UTF-8'); ?></span>
+                            <span class="eyebrow"><?php
+                                $catLabels = ['government' => 'مباني حكومية', 'infrastructure' => 'بنية تحتية', 'maintenance' => 'صيانة'];
+                                echo htmlspecialchars($catLabels[$p['category']] ?? $p['category'], ENT_QUOTES, 'UTF-8');
+                            ?></span>
+                            <h3><?php echo htmlspecialchars($p['title'], ENT_QUOTES, 'UTF-8'); ?></h3>
                             <span class="btn btn-ghost project-cta">التفاصيل</span>
                         </span>
                     </a>
                 </article>
-
-                <article class="project-card tilt" data-category="government" data-reveal="fade-up">
-                    <a class="project-media" href="projects.php" aria-label="تفاصيل مدرسة الملك سلمان">
-                        <span class="img-ph ph-img" data-label="صورة المشروع" role="img" aria-label="صورة مدرسة الملك سلمان"></span>
-                        <span class="project-overlay">
-                            <span class="project-loc">📍 جدة، المملكة العربية السعودية</span>
-                            <span class="eyebrow">مباني حكومية</span>
-                            <h3>مدرسة الملك سلمان</h3>
-                            <span class="btn btn-ghost project-cta">التفاصيل</span>
-                        </span>
-                    </a>
-                </article>
-
-                <article class="project-card tilt" data-category="government" data-reveal="fade-up">
-                    <a class="project-media" href="projects.php" aria-label="تفاصيل مستشفى المدينة التخصصي">
-                        <span class="img-ph ph-img" data-label="صورة المشروع" role="img" aria-label="صورة مستشفى المدينة التخصصي"></span>
-                        <span class="project-overlay">
-                            <span class="project-loc">📍 الدمام، المملكة العربية السعودية</span>
-                            <span class="eyebrow">مباني حكومية</span>
-                            <h3>مستشفى المدينة التخصصي</h3>
-                            <span class="btn btn-ghost project-cta">التفاصيل</span>
-                        </span>
-                    </a>
-                </article>
-
-                <article class="project-card tilt" data-category="infrastructure" data-reveal="fade-up">
-                    <a class="project-media" href="projects.php" aria-label="تفاصيل طريق الميناء السريع">
-                        <span class="img-ph ph-img" data-label="صورة المشروع" role="img" aria-label="صورة طريق الميناء السريع"></span>
-                        <span class="project-overlay">
-                            <span class="project-loc">📍 الدمام، المملكة العربية السعودية</span>
-                            <span class="eyebrow">بنية تحتية</span>
-                            <h3>طريق الميناء السريع</h3>
-                            <span class="btn btn-ghost project-cta">التفاصيل</span>
-                        </span>
-                    </a>
-                </article>
-
-                <article class="project-card tilt" data-category="infrastructure" data-reveal="fade-up">
-                    <a class="project-media" href="projects.php" aria-label="تفاصيل محطة معالجة المياه">
-                        <span class="img-ph ph-img" data-label="صورة المشروع" role="img" aria-label="صورة محطة معالجة المياه"></span>
-                        <span class="project-overlay">
-                            <span class="project-loc">📍 أبها، المملكة العربية السعودية</span>
-                            <span class="eyebrow">بنية تحتية</span>
-                            <h3>محطة معالجة المياه</h3>
-                            <span class="btn btn-ghost project-cta">التفاصيل</span>
-                        </span>
-                    </a>
-                </article>
-
-                <article class="project-card tilt" data-category="infrastructure" data-reveal="fade-up">
-                    <a class="project-media" href="projects.php" aria-label="تفاصيل شبكة الصرف الصحي">
-                        <span class="img-ph ph-img" data-label="صورة المشروع" role="img" aria-label="صورة شبكة الصرف الصحي"></span>
-                        <span class="project-overlay">
-                            <span class="project-loc">📍 جازان، المملكة العربية السعودية</span>
-                            <span class="eyebrow">بنية تحتية</span>
-                            <h3>شبكة الصرف الصحي</h3>
-                            <span class="btn btn-ghost project-cta">التفاصيل</span>
-                        </span>
-                    </a>
-                </article>
-
-                <article class="project-card tilt" data-category="maintenance" data-reveal="fade-up">
-                    <a class="project-media" href="projects.php" aria-label="تفاصيل صيانة مبنى إداري">
-                        <span class="img-ph ph-img" data-label="صورة المشروع" role="img" aria-label="صورة صيانة مبنى إداري"></span>
-                        <span class="project-overlay">
-                            <span class="project-loc">📍 نجران، المملكة العربية السعودية</span>
-                            <span class="eyebrow">صيانة</span>
-                            <h3>صيانة مبنى إداري</h3>
-                            <span class="btn btn-ghost project-cta">التفاصيل</span>
-                        </span>
-                    </a>
-                </article>
-
-                <article class="project-card tilt" data-category="maintenance" data-reveal="fade-up">
-                    <a class="project-media" href="projects.php" aria-label="تفاصيل عقد صيانة المرافق">
-                        <span class="img-ph ph-img" data-label="صورة المشروع" role="img" aria-label="صورة عقد صيانة المرافق"></span>
-                        <span class="project-overlay">
-                            <span class="project-loc">📍 الرياض، المملكة العربية السعودية</span>
-                            <span class="eyebrow">صيانة</span>
-                            <h3>عقد صيانة المرافق</h3>
-                            <span class="btn btn-ghost project-cta">التفاصيل</span>
-                        </span>
-                    </a>
-                </article>
-
-                <article class="project-card tilt" data-category="maintenance" data-reveal="fade-up">
-                    <a class="project-media" href="projects.php" aria-label="تفاصيل صيانة مجمع سكني">
-                        <span class="img-ph ph-img" data-label="صورة المشروع" role="img" aria-label="صورة صيانة مجمع سكني"></span>
-                        <span class="project-overlay">
-                            <span class="project-loc">📍 جدة، المملكة العربية السعودية</span>
-                            <span class="eyebrow">صيانة</span>
-                            <h3>صيانة مجمع سكني</h3>
-                            <span class="btn btn-ghost project-cta">التفاصيل</span>
-                        </span>
-                    </a>
-                </article>
+                <?php endforeach; ?>
             </div>
         </div>
     </section>
