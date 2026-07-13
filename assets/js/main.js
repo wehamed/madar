@@ -3,18 +3,30 @@
    يُربط في نهاية كل صفحة قبل </body> (عبر footer.php).
    ========================================================= */
 
+// تنفيذ خفيف غير حاجب للرسم الأولي: الميزات الحرجة فقط عند
+// DOMContentLoaded، وما دونها يُؤجَّل إلى وقت الفراغ لتقليل TBT.
+function runWhenIdle(cb) {
+    if ('requestIdleCallback' in window) {
+        requestIdleCallback(cb, { timeout: 2000 });
+    } else {
+        setTimeout(cb, 200);
+    }
+}
+
 document.addEventListener('DOMContentLoaded', function () {
     initMobileMenu();        // قائمة الموبايل (hamburger)
-    initEmploymentModal();   // Modal التوظيف العام (fetch)
-    initLightbox();          // Lightbox الشهادات
+    initHeaderScroll();      // تغيير شكل الهيدر عند السكرول
     initScrollReveal();      // نظام الظهور الموحّد + العدّادات
     initSliders();           // مكوّن السلايدر الموحّد (Hero/مشاريع/شعارات)
-    initProjectFilter();     // فلتر مشاريع projects.php
-    initFormValidation();    // تحقق أساسي من فورم التواصل
-    initSmoothScroll();      // تمرير سلس للروابط الداخلية
-    initHeaderScroll();      // تغيير شكل الهيدر عند السكرول
-    initTiltEffect('.tilt'); // إمالة تفاعلية (premium)
-    initBgParallax();        // parallax خلفي عند السكرول
+    runWhenIdle(function () {
+        initEmploymentModal();   // Modal التوظيف العام (fetch)
+        initLightbox();          // Lightbox الشهادات
+        initProjectFilter();     // فلتر مشاريع projects.php
+        initFormValidation();    // تحقق أساسي من فورم التواصل
+        initSmoothScroll();      // تمرير سلس للروابط الداخلية
+        initTiltEffect('.tilt'); // إمالة تفاعلية (premium)
+        initBgParallax();        // parallax خلفي عند السكرول
+    });
 });
 
 /* =========================================================
@@ -50,12 +62,12 @@ function createDragSlider(root, options) {
     if (clones > 0) {
         for (var i = 0; i < clones; i++) {
             var c = slides[realCount - 1 - i].cloneNode(true);
-            c.classList.add('slider-clone'); c.setAttribute('aria-hidden', 'true');
+            c.classList.add('slider-clone'); c.setAttribute('inert', '');
             track.insertBefore(c, track.firstChild);
         }
         for (var j = 0; j < clones; j++) {
             var c2 = slides[j].cloneNode(true);
-            c2.classList.add('slider-clone'); c2.setAttribute('aria-hidden', 'true');
+            c2.classList.add('slider-clone'); c2.setAttribute('inert', '');
             track.appendChild(c2);
         }
     }
@@ -441,7 +453,6 @@ function initEmploymentModal() {
         if (id !== modal.id) return;
         lastFocused = document.activeElement;
         modal.classList.add('open');
-        modal.setAttribute('aria-hidden', 'false');
         modal.removeAttribute('inert');
         document.body.style.overflow = 'hidden';
         // أغلق قائمة الموبايل إن كانت مفتوحة
@@ -456,7 +467,6 @@ function initEmploymentModal() {
     }
     function closeModal() {
         modal.classList.remove('open');
-        modal.setAttribute('aria-hidden', 'true');
         modal.setAttribute('inert', '');
         document.body.style.overflow = '';
         if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
@@ -565,13 +575,11 @@ function initLightbox() {
         lastFocused = document.activeElement;
         show(i);
         box.classList.add('open');
-        box.setAttribute('aria-hidden', 'false');
         box.removeAttribute('inert');
         document.body.style.overflow = 'hidden';
     }
     function close() {
         box.classList.remove('open');
-        box.setAttribute('aria-hidden', 'true');
         box.setAttribute('inert', '');
         document.body.style.overflow = '';
         if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();

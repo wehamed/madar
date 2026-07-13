@@ -39,7 +39,10 @@ $current = isset($current_page) ? $current_page : '';
     <meta name="description" content="<?php echo isset($page_description) ? $page_description : 'شركة الاتحاد للمقاولات والإنشاءات — مقاولات عامة، صيانة مباني ومرافق، ومشاريع بنية تحتية في المملكة العربية السعودية.'; ?>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- تحميل الخطوط دون حجب الرسم الأولي (يُفعَّل بعد التحميل، مع بديل للـ no-JS) -->
+    <link rel="stylesheet" media="print" onload="this.media='all'"
+          href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap"></noscript>
     <link rel="stylesheet" href="assets/css/style.css">
     <noscript><style>[data-reveal]{opacity:1!important;transform:none!important}</style></noscript>
 </head>

@@ -113,7 +113,7 @@ include 'includes/header.php';
     </section>
 
     <!-- Modal التوظيف (يُرسل عبر fetch بصيغة JSON إلى includes/apply-job.php) -->
-    <div class="modal" id="employmentModal" aria-hidden="true" inert>
+    <div class="modal" id="employmentModal" inert>
         <div class="modal-backdrop" data-close-modal></div>
         <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="employmentModalTitle">
             <button type="button" class="modal-close" data-close-modal aria-label="إغلاق">×</button>
@@ -164,7 +164,7 @@ include 'includes/header.php';
                 </div>
 
                 <!-- Honeypot: يخفى عن البشر -->
-                <div class="honeypot" aria-hidden="true" inert>
+                <div class="honeypot" inert>
                     <label for="company_url">اترك هذا الحقل فارغًا</label>
                     <input type="text" id="company_url" name="company_url" tabindex="-1" autocomplete="off">
                 </div>

@@ -63,8 +63,8 @@ include 'includes/header.php';
             <div data-reveal="zoom-in">
                 <!-- TODO: استبدل بفيديو تعريفي حقيقي (poster + ملف mp4) -->
                 <div class="about-video">
-                    <video controls poster="assets/images/video-poster.svg" aria-label="فيديو تعريفي عن شركة الاتحاد">
-                        <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
+                    <video controls preload="none" poster="assets/images/video-poster.svg" aria-label="فيديو تعريفي عن شركة الاتحاد">
+                        <source src="assets/videos/about.mp4" type="video/mp4">
                         <track kind="captions" srclang="ar" label="العربية" src="assets/videos/captions.vtt">
                         متصفحك لا يدعم تشغيل الفيديو.
                     </video>

@@ -53,7 +53,7 @@ $year = date('Y');
     <!-- =========================================================
          Lightbox العام (يُستخدم لعرض شهادات about.php بالحجم الكامل)
          ========================================================= -->
-    <div class="lightbox" id="siteLightbox" aria-hidden="true" inert>
+    <div class="lightbox" id="siteLightbox" inert>
         <div class="lightbox-backdrop" data-close-lightbox></div>
         <div class="lightbox-dialog" role="dialog" aria-modal="true" aria-label="عارض الصور">
             <button type="button" class="lightbox-close" data-close-lightbox aria-label="إغلاق">×</button>
