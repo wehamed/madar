@@ -15,10 +15,10 @@ function runWhenIdle(cb) {
 
 document.addEventListener('DOMContentLoaded', function () {
     initMobileMenu();        // قائمة الموبايل (hamburger)
-    initHeaderScroll();      // تغيير شكل الهيدر عند السكرول
-    initScrollReveal();      // نظام الظهور الموحّد + العدّادات
-    initSliders();           // مكوّن السلايدر الموحّد (Hero/مشاريع/شعارات)
+    initScrollReveal();      // نظام الظهور الموحّد + العدّادات (كتابة أنماط فقط، بلا reflow قسري)
+    initSliders();           // مكوّن السلايدر الموحّد (Hero فوري، الباقي في وقت الفراغ)
     runWhenIdle(function () {
+        initHeaderScroll();      // تغيير شكل الهيدر عند السكرول (يقرأ pageYOffset → بعيدًا عن الإقلاع)
         initEmploymentModal();   // Modal التوظيف العام (fetch)
         initLightbox();          // Lightbox الشهادات
         initProjectFilter();     // فلتر مشاريع projects.php
@@ -116,7 +116,7 @@ function createDragSlider(root, options) {
         setTransition(anim);
         setPos(-index * step);
         updateDots();
-        restartHeroProgress();
+        if (anim) restartHeroProgress();
     }
     function normalize() {
         if (!loop) return;
@@ -221,14 +221,16 @@ function createDragSlider(root, options) {
     goTo(index, false);
     updateDots();
     startAuto();
+    // تشغيل شريط التقدّم بعد الرسم الأول (يتجنّب reflow قسري في مسار الإقلاع)
+    if (root.closest('.hero')) requestAnimationFrame(restartHeroProgress);
     return { goTo: goTo, next: function () { goTo(index + 1, true); }, prev: function () { goTo(index - 1, true); } };
 }
 
 /* initSliders — يهيّئ كل عنصر .slider بإعداداته (نفس السرعة/الآلية) */
 function initSliders() {
-    // الـ Hero فوق الصفحة: يُهيّأ فورًا (مهم للرسم الأولي و LCP)
     var hero = document.querySelector('.hero-slider[data-slider]');
-    if (hero) createDragSlider(hero, {});
+    // الـ Hero: يُهيّأ بعد الرسم الأول (الصورة في HTML فتبقى LCP سليمة، ويخرج عمل السلايدر من مسار الإقلاع)
+    if (hero) requestAnimationFrame(function () { createDragSlider(hero, {}); });
     // الباقي أسفل الصفحة: يُؤجَّل لوقت الفراغ لتقليل TBT أثناء التحميل
     runWhenIdle(function () {
         var others = document.querySelectorAll('.slider[data-slider]:not(.hero-slider)');
