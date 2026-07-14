@@ -45,8 +45,27 @@ $authed = !empty($_SESSION['admin']);
 
 // معالجة حفظ المحتوى
 $saved = isset($_GET['saved']);
+$upload_errors = [];
+function admin_parse_size($s) {
+    $s = trim((string)$s);
+    if ($s === '') return 0;
+    $u = strtolower($s[strlen($s) - 1]);
+    $n = (int)$s;
+    switch ($u) {
+        case 'g': $n *= 1024;
+        case 'm': $n *= 1024;
+        case 'k': $n *= 1024;
+    }
+    return $n;
+}
 if ($authed && isset($_POST['save_content'])) {
-    if (!admin_csrf_ok()) {
+    $cl = (int)($_SERVER['CONTENT_LENGTH'] ?? 0);
+    $pmax = admin_parse_size(ini_get('post_max_size'));
+    if ($cl > 0 && $pmax > 0 && $cl > $pmax) {
+        // تجاوز حد الرفع الكلي: بيانات POST مبتورة، لا نعالج ولا نكتب
+        $upload_errors[] = 'تجاوزت البيانات المرسلة الحد الأقصى للرفع في الخادم. الرجاء رفع صور أصغر حجمًا أو تقليل عددها.';
+        $saved = false;
+    } elseif (!admin_csrf_ok()) {
         $saved = false;
     } else {
         $content = load_content();
@@ -58,8 +77,12 @@ if ($authed && isset($_POST['save_content'])) {
             $hash = password_hash($_POST['new_password'], PASSWORD_DEFAULT);
             file_put_contents($admin_cfg, "<?php\nif (!defined('ADMIN_HASH')) {\n    define('ADMIN_HASH', " . var_export($hash, true) . ");\n}\n");
         }
-        header('Location: admin.php?saved=1');
-        exit;
+        if (!empty($upload_errors)) {
+            $saved = false;
+        } else {
+            header('Location: admin.php?saved=1');
+            exit;
+        }
     }
 }
 
@@ -68,10 +91,10 @@ if ($authed && isset($_POST['save_content'])) {
    ============================================================ */
 function admin_label($path) {
     static $map = [
-        'site' => 'بيانات الموقع العامة', 'home' => 'الصفحة الرئيسية', 'about' => 'صفحة من نحن',
+        'site' => 'بيانات الموقع العامة', 'site.logo' => 'شعار الموقع (اللوجو)', 'site.favicon' => 'أيقونة الموقع (favicon)', 'home' => 'الصفحة الرئيسية', 'about' => 'صفحة من نحن',
         'projects' => 'صفحة المشاريع', 'branches' => 'صفحة الفروع', 'contact' => 'صفحة التواصل',
         'site.social' => 'روابط التواصل الاجتماعي', 'home.hero_slides' => 'صور الـ Hero',
-        'home.partners' => 'شعارات الشركاء', 'home.clients' => 'شعاع العملاء',
+        'home.partners' => 'شعارات الشركاء', 'home.clients' => 'شعارات العملاء',
         'about.values' => 'القيم', 'about.stats' => 'الإحصائيات', 'about.certs' => 'الشهادات والاعتمادات',
         'projects.items' => 'عناصر المشاريع', 'branches.items' => 'عناصر الفروع',
     ];
@@ -91,7 +114,7 @@ function admin_label($path) {
     return $h[$k] ?? $k;
 }
 function admin_item_label($parentKey, $i) {
-    $m = ['hero_slides' => 'شريحة', 'items' => 'عنصر', 'values' => 'قيمة', 'stats' => 'إحصائية', 'certs' => 'شهادة'];
+    $m = ['hero_slides' => 'شريحة', 'items' => 'عنصر', 'values' => 'قيمة', 'stats' => 'إحصائية', 'certs' => 'شهادة', 'partners' => 'شعار', 'clients' => 'عميل'];
     return ($m[$parentKey] ?? 'عنصر') . ' ' . ($i + 1);
 }
 function admin_render($data, $path = '') {
@@ -176,9 +199,15 @@ function admin_apply_save(&$node, $path) {
     }
 }
 function admin_save_upload($files, $p) {
+    global $upload_errors;
     $name = $files['name'][$p] ?? '';
     $tmp  = $files['tmp_name'][$p] ?? '';
     $err  = $files['error'][$p] ?? UPLOAD_ERR_NO_FILE;
+    if ($err === UPLOAD_ERR_NO_FILE) return null;
+    if ($err === UPLOAD_ERR_INI_SIZE || $err === UPLOAD_ERR_FORM_SIZE) {
+        $upload_errors[] = 'الصورة «' . htmlspecialchars(basename($name), ENT_QUOTES, 'UTF-8') . '» تتجاوز الحد الأقصى للرفع في الخادم.';
+        return null;
+    }
     if ($err !== UPLOAD_ERR_OK || !is_uploaded_file($tmp)) return null;
     $finfo = new finfo(FILEINFO_MIME_TYPE);
     $mime = $finfo->file($tmp);
@@ -187,16 +216,65 @@ function admin_save_upload($files, $p) {
         'image/webp' => 'webp', 'image/gif' => 'gif', 'image/svg+xml' => 'svg',
     ];
     $ext = $extMap[$mime] ?? false;
-    if ($ext === false) return null;
-    if (filesize($tmp) > 2 * 1024 * 1024) return null;
+    if ($ext === false) {
+        $upload_errors[] = 'صيغة الصورة «' . htmlspecialchars(basename($name), ENT_QUOTES, 'UTF-8') . '» غير مدعومة (استخدم PNG / JPG / WEBP / GIF / SVG).';
+        return null;
+    }
+    $maxBytes = 8 * 1024 * 1024;
+    if (filesize($tmp) > $maxBytes) {
+        $upload_errors[] = 'الصورة «' . htmlspecialchars(basename($name), ENT_QUOTES, 'UTF-8') . '» حجمها كبير جدًا (الحد الأقصى 8 ميجابايت).';
+        return null;
+    }
+    // تحسين الصورة (ضغط + تصغير الأبعاد + تحويل WebP) إن توفّر GD
+    $optimized = ($ext !== 'svg') ? admin_optimize_image($tmp, $mime) : null;
+    $outExt = $optimized ? 'webp' : $ext;
+    $srcPath = $optimized ?: $tmp;
     $dir = __DIR__ . '/uploads/content';
     if (!is_dir($dir)) mkdir($dir, 0755, true);
     $base = 'content_' . preg_replace('/[^a-z0-9]/i', '_', $p) . '_' . time();
-    $filename = $base . '.' . $ext;
+    $filename = $base . '.' . $outExt;
     while (file_exists($dir . '/' . $filename)) {
-        $filename = $base . '_' . bin2hex(random_bytes(2)) . '.' . $ext;
+        $filename = $base . '_' . bin2hex(random_bytes(2)) . '.' . $outExt;
     }
-    return move_uploaded_file($tmp, $dir . '/' . $filename) ? ('uploads/content/' . $filename) : null;
+    $dest = $dir . '/' . $filename;
+    if ($optimized) {
+        $ok = @rename($srcPath, $dest) || (is_file($srcPath) && copy($srcPath, $dest));
+        @unlink($srcPath);
+    } else {
+        $ok = move_uploaded_file($tmp, $dest);
+    }
+    return $ok ? ('uploads/content/' . $filename) : null;
+}
+
+/** يضغط الصورة ويحوّلها لـ WebP (يعمل فقط إن توفّر GD في الخادم). يُعيد مسار ملف مؤقت أو false. */
+function admin_optimize_image($tmp, $mime) {
+    if (!function_exists('imagewebp')) return false;
+    switch ($mime) {
+        case 'image/png':  $src = @imagecreatefrompng($tmp); break;
+        case 'image/jpeg': case 'image/jpg': $src = @imagecreatefromjpeg($tmp); break;
+        case 'image/webp': $src = @imagecreatefromwebp($tmp); break;
+        case 'image/gif':  $src = @imagecreatefromgif($tmp); break;
+        default: return false;
+    }
+    if (!$src) return false;
+    $w = imagesx($src); $h = imagesy($src);
+    $max = 1600;
+    $scale = min(1, $max / max($w, $h));
+    $nw = max(1, (int)round($w * $scale));
+    $nh = max(1, (int)round($h * $scale));
+    $dst = imagecreatetruecolor($nw, $nh);
+    if ($mime === 'image/png' || $mime === 'image/webp') {
+        imagealphablending($dst, false);
+        imagesavealpha($dst, true);
+        $trans = imagecolorallocatealpha($dst, 0, 0, 0, 127);
+        imagefill($dst, 0, 0, $trans);
+    }
+    imagecopyresampled($dst, $src, 0, 0, 0, 0, $nw, $nh, $w, $h);
+    $out = tempnam(sys_get_temp_dir(), 'opt');
+    $ok = imagewebp($dst, $out, 82);
+    imagedestroy($src); imagedestroy($dst);
+    if (!$ok || !is_file($out) || filesize($out) < 1) { @unlink($out); return false; }
+    return $out;
 }
 ?>
 <!DOCTYPE html>
@@ -254,6 +332,7 @@ function admin_save_upload($files, $p) {
         <a class="ed-link" href="admin.php?logout=1">تسجيل الخروج</a>
     </header>
     <div class="ed-wrap">
+        <?php if ($upload_errors): ?><div class="alert alert-error"><?php echo implode('<br>', array_map(function ($e) { return htmlspecialchars($e, ENT_QUOTES, 'UTF-8'); }, $upload_errors)); ?></div><?php endif; ?>
         <?php if ($saved): ?><div class="alert alert-success">✅ تم حفظ التغييرات بنجاح.</div><?php endif; ?>
         <form method="POST" action="admin.php" enctype="multipart/form-data">
             <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['admin_csrf']; ?>">

@@ -104,7 +104,7 @@ $home_projects = array_slice(C('projects.items', []), 0, 4);
                 <span class="eyebrow">أعمالنا</span>
                 <h2>مشاريع الشركة</h2>
             </div>
-            <div class="slider projects-slider" data-slider data-perview="3" aria-roledescription="carousel" aria-label="مشاريع الشركة">
+            <div class="slider projects-slider" data-slider data-perview="3" data-gap="22" aria-roledescription="carousel" aria-label="مشاريع الشركة">
                 <div class="slider-track">
                     <?php foreach ($home_projects as $p): ?>
                     <article class="project-card tilt">
@@ -138,7 +138,13 @@ $home_projects = array_slice(C('projects.items', []), 0, 4);
             <div class="slider logo-slider" data-slider data-perview="4" aria-roledescription="carousel" aria-label="شركاء النجاح">
                 <div class="slider-track">
                     <?php foreach (C('home.partners', []) as $logo): ?>
-                    <div class="logo-item"><?php echo htmlspecialchars($logo, ENT_QUOTES, 'UTF-8'); ?></div>
+                    <div class="logo-item">
+                        <?php if (!empty($logo['image'])): ?>
+                        <img src="<?php echo htmlspecialchars($logo['image'], ENT_QUOTES, 'UTF-8'); ?>" alt="<?php echo htmlspecialchars($logo['name'] ?? '', ENT_QUOTES, 'UTF-8'); ?>" class="logo-img" width="200" height="80" loading="lazy" decoding="async">
+                        <?php else: ?>
+                        <span class="logo-text"><?php echo htmlspecialchars($logo['name'] ?? '', ENT_QUOTES, 'UTF-8'); ?></span>
+                        <?php endif; ?>
+                    </div>
                     <?php endforeach; ?>
                 </div>
                 <button class="slider-arrow slider-prev" type="button" aria-label="السابق">‹</button>
@@ -157,7 +163,13 @@ $home_projects = array_slice(C('projects.items', []), 0, 4);
             <div class="slider logo-slider" data-slider data-perview="4" aria-roledescription="carousel" aria-label="من عملائنا">
                 <div class="slider-track">
                     <?php foreach (C('home.clients', []) as $logo): ?>
-                    <div class="logo-item"><?php echo htmlspecialchars($logo, ENT_QUOTES, 'UTF-8'); ?></div>
+                    <div class="logo-item">
+                        <?php if (!empty($logo['image'])): ?>
+                        <img src="<?php echo htmlspecialchars($logo['image'], ENT_QUOTES, 'UTF-8'); ?>" alt="<?php echo htmlspecialchars($logo['name'] ?? '', ENT_QUOTES, 'UTF-8'); ?>" class="logo-img" width="200" height="80" loading="lazy" decoding="async">
+                        <?php else: ?>
+                        <span class="logo-text"><?php echo htmlspecialchars($logo['name'] ?? '', ENT_QUOTES, 'UTF-8'); ?></span>
+                        <?php endif; ?>
+                    </div>
                     <?php endforeach; ?>
                 </div>
                 <button class="slider-arrow slider-prev" type="button" aria-label="السابق">‹</button>

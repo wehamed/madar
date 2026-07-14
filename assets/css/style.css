@@ -206,6 +206,13 @@ select:focus-visible {
     repeating-linear-gradient(45deg, rgba(11,37,69,.25) 0, rgba(11,37,69,.25) 2px, transparent 2px, transparent 6px);
   flex: 0 0 auto;
 }
+.brand-logo {
+  width: auto;
+  height: 40px;
+  max-width: 160px;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
 .brand-text {
   font-family: var(--font-display);
   font-weight: 800;
@@ -828,6 +835,11 @@ textarea.form-control { resize: vertical; min-height: 130px; }
   color: var(--steel-700); font-family: var(--font-display); font-weight: 700;
   font-size: 1.05rem; text-align: center; padding: 0 12px;
 }
+.logo-img {
+  max-height: 100%; max-width: 100%; width: auto; height: auto;
+  object-fit: contain; display: block;
+}
+.logo-text { display: block; }
 /* نسخة العملاء: خلفية داكنة + بطاقات بيضاء (تصميم معكوس ومختلف) */
 .clients-section {
   background-color: var(--steel-700);

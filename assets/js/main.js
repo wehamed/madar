@@ -75,7 +75,7 @@ function createDragSlider(root, options) {
     var total = all.length;
 
     var index = clones;          // موقع أول سلايد حقيقي
-    var slideW = 0, pos = 0;
+    var slideW = 0, step = 0, gap = 0, pos = 0;
     var dragging = false, startX = 0, startPos = 0, lastX = 0, lastT = 0, velocity = 0, moved = false, suppressClick = false;
     var autoTimer = null, dotsWrap = null;
 
@@ -86,8 +86,11 @@ function createDragSlider(root, options) {
     }
     function calc() {
         var pv = getPerView();
-        slideW = root.clientWidth / pv;
+        gap = parseInt(root.getAttribute('data-gap')) || 0;
+        slideW = (root.clientWidth - gap * (pv - 1)) / pv;
         all.forEach(function (s) { s.style.width = slideW + 'px'; });
+        if (gap) { track.style.gap = gap + 'px'; }
+        step = slideW + gap;
     }
     function setTransition(on) { track.style.transition = on ? ('transform ' + SLIDER_DURATION + 'ms ' + SLIDER_EASING) : 'none'; }
     function setPos(px) { track.style.transform = 'translate3d(' + px + 'px,0,0)'; pos = px; }
@@ -111,14 +114,14 @@ function createDragSlider(root, options) {
     function goTo(i, anim) {
         index = i;
         setTransition(anim);
-        setPos(-index * slideW);
+        setPos(-index * step);
         updateDots();
         restartHeroProgress();
     }
     function normalize() {
         if (!loop) return;
-        if (index < clones) { index = index + realCount; setTransition(false); setPos(-index * slideW); }
-        else if (index >= clones + realCount) { index = index - realCount; setTransition(false); setPos(-index * slideW); }
+        if (index < clones) { index = index + realCount; setTransition(false); setPos(-index * step); }
+        else if (index >= clones + realCount) { index = index - realCount; setTransition(false); setPos(-index * step); }
         updateDots();
     }
     track.addEventListener('transitionend', function (e) {
@@ -223,9 +226,15 @@ function createDragSlider(root, options) {
 
 /* initSliders — يهيّئ كل عنصر .slider بإعداداته (نفس السرعة/الآلية) */
 function initSliders() {
-    var sliders = document.querySelectorAll('.slider[data-slider]');
-    Array.prototype.forEach.call(sliders, function (el) {
-        createDragSlider(el, {});
+    // الـ Hero فوق الصفحة: يُهيّأ فورًا (مهم للرسم الأولي و LCP)
+    var hero = document.querySelector('.hero-slider[data-slider]');
+    if (hero) createDragSlider(hero, {});
+    // الباقي أسفل الصفحة: يُؤجَّل لوقت الفراغ لتقليل TBT أثناء التحميل
+    runWhenIdle(function () {
+        var others = document.querySelectorAll('.slider[data-slider]:not(.hero-slider)');
+        Array.prototype.forEach.call(others, function (el) {
+            createDragSlider(el, {});
+        });
     });
 }
 

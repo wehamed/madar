@@ -14,7 +14,9 @@
             "twitter": "#",
             "instagram": "#",
             "linkedin": "#"
-        }
+        },
+        "logo": "",
+        "favicon": "assets/images/favicon.svg"
     },
     "home": {
         "hero_title": "نبني الثقة قبل أن نبني المباني",
@@ -23,34 +25,70 @@
         "hero_cta_link": "contact.php",
         "hero_slides": [
             {
-                "image": "assets/images/hero-1.svg"
+                "image": "uploads/content/content_home_hero_slides_0_image_1783989830.webp"
             },
             {
-                "image": "assets/images/hero-2.svg"
+                "image": "uploads/content/content_home_hero_slides_1_image_1783989830.webp"
             },
             {
-                "image": "assets/images/hero-3.svg"
+                "image": "uploads/content/content_home_hero_slides_2_image_1783989831.webp"
             }
         ],
         "about_story": "نحن شركة مقاولات وإنشاءات خليجية نعمل بشغف واحترافية منذ سنوات في تنفيذ المشاريع السكنية والتجارية والصناعية. نجمع بين الخبرة الهندسية والكوادر الوطنية المؤهلة لتقديم حلول إنشائية متكاملة.",
         "vision": "أن نكون الخيار الأول والأكثر موثوقية في قطاع المقاولات والإنشاءات بالمنطقة.",
         "mission": "تقديم حلول إنشائية متكاملة بأعلى معايير الجودة والسلامة، مع الالتزام بالمواعيد والشفافية، وإسهام فعّال في تنمية البنية التحتية لوطننا.",
-        "video_poster": "assets/images/video-poster.svg",
+        "video_poster": "uploads/content/content_home_video_poster_1783990019.webp",
         "partners": [
-            "شركة الأفق",
-            "مجموعة البناء",
-            "مصانع الحديد",
-            "هيئة التطوير",
-            "شركة الراجحي",
-            "مؤسسة المدى"
+            {
+                "name": "شركة الأفق",
+                "image": "uploads/content/content_home_partners_0_image_1783989978_551e.webp"
+            },
+            {
+                "name": "مجموعة البناء",
+                "image": "uploads/content/content_home_partners_1_image_1783989978_9994.webp"
+            },
+            {
+                "name": "مصانع الحديد",
+                "image": "uploads/content/content_home_partners_2_image_1783989978.webp"
+            },
+            {
+                "name": "هيئة التطوير",
+                "image": "uploads/content/content_home_partners_3_image_1783989978.webp"
+            },
+            {
+                "name": "شركة الراجحي",
+                "image": "uploads/content/content_home_partners_4_image_1783989978.webp"
+            },
+            {
+                "name": "مؤسسة المدى",
+                "image": "uploads/content/content_home_partners_5_image_1783989978.webp"
+            }
         ],
         "clients": [
-            "أمانة الرياض",
-            "صحة المنطقة",
-            "تعليم الشرقية",
-            "بلدية جدة",
-            "شركة الكهرباء",
-            "مجموعة المياه"
+            {
+                "name": "أمانة الرياض",
+                "image": "uploads/content/content_home_clients_0_image_1783989978_1ab1.webp"
+            },
+            {
+                "name": "صحة المنطقة",
+                "image": "uploads/content/content_home_clients_1_image_1783989978.webp"
+            },
+            {
+                "name": "تعليم الشرقية",
+                "image": "uploads/content/content_home_clients_2_image_1783989978.webp"
+            },
+            {
+                "name": "بلدية جدة",
+                "image": "uploads/content/content_home_clients_3_image_1783989978.webp"
+            },
+            {
+                "name": "شركة الكهرباء",
+                "image": "uploads/content/content_home_clients_4_image_1783989978.webp"
+            },
+            {
+                "name": "مجموعة المياه",
+                "image": "uploads/content/content_home_clients_5_image_1783989978.webp"
+            }
         ]
     },
     "about": {
@@ -99,22 +137,22 @@
             {
                 "title": "شهادة الجودة ISO 9001",
                 "desc": "نظام إدارة الجودة",
-                "image": "assets/images/cert.svg"
+                "image": "uploads/content/content_about_certs_0_image_1783987573.webp"
             },
             {
                 "title": "اعتماد السلامة OSHA",
                 "desc": "أنظمة الصحة والسلامة المهنية",
-                "image": "assets/images/cert.svg"
+                "image": "uploads/content/content_about_certs_1_image_1783987573.webp"
             },
             {
                 "title": "شهادة البيئة ISO 14001",
                 "desc": "الإدارة البيئية",
-                "image": "assets/images/cert.svg"
+                "image": "uploads/content/content_about_certs_2_image_1783987573.webp"
             },
             {
                 "title": "تقدير التميز 2024",
                 "desc": "جائزة التميز في المقاولات",
-                "image": "assets/images/cert.svg"
+                "image": "uploads/content/content_about_certs_3_image_1783987573.webp"
             }
         ]
     },
@@ -122,57 +160,57 @@
         "items": [
             {
                 "title": "مجمع الوزارة الإداري",
-                "location": "📍 الرياض، المملكة العربية السعودية",
+                "location": "الرياض، المملكة العربية السعودية",
                 "category": "government",
-                "image": "assets/images/b-res.svg"
+                "image": "uploads/content/content_projects_items_0_image_1783989831.webp"
             },
             {
                 "title": "مدرسة الملك سلمان",
-                "location": "📍 جدة، المملكة العربية السعودية",
+                "location": "جدة، المملكة العربية السعودية",
                 "category": "government",
-                "image": "assets/images/b-com.svg"
+                "image": "uploads/content/content_projects_items_1_image_1783989831.webp"
             },
             {
                 "title": "مستشفى المدينة التخصصي",
-                "location": "📍 الدمام، المملكة العربية السعودية",
+                "location": "الدمام، المملكة العربية السعودية",
                 "category": "government",
-                "image": "assets/images/b-res.svg"
+                "image": "uploads/content/content_projects_items_2_image_1783989831.webp"
             },
             {
                 "title": "طريق الميناء السريع",
-                "location": "📍 الدمام، المملكة العربية السعودية",
+                "location": "الدمام، المملكة العربية السعودية",
                 "category": "infrastructure",
-                "image": "assets/images/b-inf.svg"
+                "image": "uploads/content/content_projects_items_3_image_1783989831.webp"
             },
             {
                 "title": "محطة معالجة المياه",
-                "location": "📍 أبها، المملكة العربية السعودية",
+                "location": "أبها، المملكة العربية السعودية",
                 "category": "infrastructure",
-                "image": "assets/images/b-inf.svg"
+                "image": "uploads/content/content_projects_items_4_image_1783989831.webp"
             },
             {
                 "title": "شبكة الصرف الصحي",
-                "location": "📍 جازان، المملكة العربية السعودية",
+                "location": "جازان، المملكة العربية السعودية",
                 "category": "infrastructure",
-                "image": "assets/images/b-inf.svg"
+                "image": "uploads/content/content_projects_items_5_image_1783989831.webp"
             },
             {
                 "title": "صيانة مبنى إداري",
-                "location": "📍 نجران، المملكة العربية السعودية",
+                "location": "نجران، المملكة العربية السعودية",
                 "category": "maintenance",
-                "image": "assets/images/b-res.svg"
+                "image": "uploads/content/content_projects_items_6_image_1783989831.webp"
             },
             {
                 "title": "عقد صيانة المرافق",
-                "location": "📍 الرياض، المملكة العربية السعودية",
+                "location": "الرياض، المملكة العربية السعودية",
                 "category": "maintenance",
-                "image": "assets/images/b-com.svg"
+                "image": "uploads/content/content_projects_items_7_image_1783989831.webp"
             },
             {
                 "title": "صيانة مجمع سكني",
-                "location": "📍 جدة، المملكة العربية السعودية",
+                "location": "جدة، المملكة العربية السعودية",
                 "category": "maintenance",
-                "image": "assets/images/b-res.svg"
+                "image": "uploads/content/content_projects_items_8_image_1783989831.webp"
             }
         ]
     },
