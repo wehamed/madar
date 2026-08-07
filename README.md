@@ -1,262 +1,98 @@
 # EstateEngine-Portal
 
-A production-grade **Arabic (RTL) real-estate portal** — a fully localized, secure, database-free website built with **vanilla PHP, HTML5, CSS3, and JavaScript** (no frameworks, no build step). Ships with a password-protected admin panel, a file-based content system, spam-hardened forms, and safe content/CV uploads.
+> A production-grade, Arabic (RTL) real-estate CRM & listing engine built on procedural, framework-free PHP with a file-backed content store and an embedded CMS administration surface — composed of a site/branch/project listing data model, a secured media-ingestion pipeline, and defense-in-depth request handling over Apache.
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](#license)
-[![PHP](https://img.shields.io/badge/PHP-8.0%2B-777BB4?logo=php&logoColor=white)](#requirements)
-[![Apache](https://img.shields.io/badge/Apache-ready-1B4B7A)](#setup)
-[![Database](https://img.shields.io/badge/database-none%20(JSON)-lightgrey)](#architecture)
-[![Arabic RTL](https://img.shields.io/badge/Arabic%20RTL-fully%20localized-0B2545)](#)
-[![CI](https://github.com/YOUR-ORG/YOUR-REPO/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR-ORG/YOUR-REPO/actions/workflows/ci.yml)
+## Tech Stack Badges
 
-> Replace `YOUR-ORG/YOUR-REPO` in the CI badge above with your GitHub repository slug.
+[![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?style=flat-square&logo=php&logoColor=white)](#stack-infrastructure-matrix)
+[![Apache](https://img.shields.io/badge/Apache-2.4-1B4B7A?style=flat-square&logo=apache&logoColor=white)](#stack-infrastructure-matrix)
+[![Storage](https://img.shields.io/badge/Storage-JSON%20file--backed-blue?style=flat-square)](#stack-infrastructure-matrix)
+[![Arabic RTL](https://img.shields.io/badge/Arabic%20RTL-localized-0B2545?style=flat-square)](#core-capabilities--key-technical-specifications)
+[![MIT](https://img.shields.io/badge/MIT-%C2%A9%202026%20Hamed%20Elaraby-lightgrey?style=flat-square)](#license)
 
----
+## Architecture Overview
 
-## Table of Contents
+EstateEngine-Portal is a flat PHP application — six top-level entry points (`index.php`, `projects.php`, `branches.php`, `about.php`, `contact.php`, `admin.php`) that bootstrap a shared session, CSRF seed, and content layer via reusable partials, then render RTL markup against the JSON content store. There is no framework, no ORM, and no relational database: all editable copy and media references live in `data/content.json`, resolved at render time through a dot-path accessor (`C('site.phone')`), and all runtime records (contact inquiries, job applications) are appended to flat-file logs.
 
-- [Features](#features)
-- [Tech Stack](#tech-stack)
-- [Architecture](#architecture)
-  - [Project Structure](#project-structure)
-- [Getting Started](#getting-started)
-  - [Requirements](#requirements)
-  - [Setup](#setup)
-  - [Local Development](#local-development)
-- [Configuration](#configuration)
-  - [Admin Credentials](#admin-credentials)
-  - [Uploads](#uploads)
-- [Security Notes](#security-notes)
-- [Contributing](#contributing)
-- [License](#license)
-- [Security](#security)
+- **Procedural page modules + shared includes** — `includes/header.php` (session, CSRF, nav) and `includes/footer.php` (footer, lightbox, script) wrap every page; `includes/content.php` provides the `C()` read/write helper and `is_image_leaf()` type detection.
+- **CMS / static-content model** — a single self-contained admin controller (`admin.php`) recursively renders the JSON tree into edit fields, applies POST/FILES mutations back onto the structure, and persists atomically via `json_encode` (UTF-8, pretty-printed).
+- **Upload pipeline** — server-generated filenames, `finfo` MIME whitelisting (PNG/JPG/WEBP/GIF/SVG for content, PDF/DOC/DOCX for CVs), size caps (8 MB images, 2 MB CVs), and GD-driven downscaling to ≤1600 px with WebP re-encode (quality 82) when available.
+- **Apache configuration layer** — root `.htaccess` enables `mod_deflate` gzip, `mod_expires` caching, and `mod_headers` cache headers; `.user.ini` raises PHP upload limits. No rewrite rules are required — the app serves flat `.php` entry points. Per-directory `.htaccess` files harden `uploads/content/`, `uploads/cv/`, and `data/`.
 
----
+## Core Capabilities & Key Technical Specifications
 
-## Features
+- **Listings module (`projects.php`)** — filterable project grid (Government / Infrastructure / Maintenance) driven by `projects.items[]` in the content store, with category badges, lazy-loaded imagery, and hover-tilt cards.
+- **Branches module (`branches.php`)** — branch cards across six Saudi cities (address, phone, map link) plus a main-office embed, sourced from `branches.items[]`.
+- **About module (`about.php`)** — company story, vision/mission, animated stat counters, and a certification grid with a shared full-screen lightbox rendered by `includes/footer.php`.
+- **Contact module (`contact.php`)** — reusable `includes/contact-form.php` partial (CSRF + honeypot), handled by `includes/send-mail.php` with Post/Redirect/Get, `FILTER_VALIDATE_EMAIL`, an open-redirect-blocking return allowlist, `mail()` with a UTF-8-encoded subject, and a fail-safe spool to `data/inquiries.log` when delivery fails.
+- **Employment intake** — `includes/apply-job.php` is a JSON endpoint (405/403 semantics) that enforces a 10-second per-session rate limit and validates CV extension + MIME before moving the file into `uploads/cv/` and appending to `applications.csv`.
+- **Admin CMS (`admin.php`)** — password-gated (bcrypt via `password_verify`, `session_regenerate_id` on login, session-bound `admin_csrf`), renders recursive edit controls for every text/image leaf, supports image replacement/removal, writes password updates as a fresh hash to `data/admin.php`, and is unlinked + `noindex, nofollow`.
+- **Data model** — hierarchical `site / home / about / projects / branches / contact` tree in `data/content.json`, including nested arrays (`hero_slides`, `partners`, `clients`, `certs`, `stats`, `projects.items`, `branches.items`) and a `{year}` runtime placeholder substituted by the content layer.
+- **Frontend** — mobile-first RTL design system in `assets/css/style.css` (CSS custom properties, `dir="rtl"`, `lang="ar"`, Tajawal/IBM Plex Sans Arabic), vanilla `assets/js/main.js` (single `IntersectionObserver`, deferred scripts, `prefers-reduced-motion`), inline SVG iconography.
+- **Continuous integration** — `.github/workflows/ci.yml` runs `php -l` lint across the tree on PHP 8.2 for every push/PR to `main`.
 
-**Public website (5 pages, Arabic + RTL)**
+## Stack & Infrastructure Matrix
 
-- **Home** (`index.php`) — auto-playing hero slider with parallax, "Who We Are" intro with a company video (MP4 + VTT captions), vision/mission cards, a horizontal projects slider, partner and client logo marquees, and an embedded contact mini-form with an interactive map.
-- **Projects** (`projects.php`) — a filterable, responsive project grid (Government / Infrastructure / Maintenance categories) with hover-tilt cards, category badges, and lazy-loaded imagery.
-- **Branches** (`branches.php`) — branch cards across 6 Saudi cities (address, phone, and map links) plus an embedded main-office map.
-- **About** (`about.php`) — company story, certifications grid with a full-screen lightbox, vision/mission, core values, and animated statistics counters.
-- **Contact** (`contact.php`) — a working contact form with server-side validation and **Post/Redirect/Get** flow, contact details, embedded map, and an employment section opening a job-application modal with **CV upload** (PDF/DOC/DOCX, ≤ 2 MB, logged to `applications.csv`).
+| Layer | Technology | Specification |
+| --- | --- | --- |
+| Runtime | PHP 8.2+ (procedural, no framework) | `php -l`-linted in CI; `fileinfo` required, `gd` recommended |
+| Storage | File-backed, no SQL | `data/content.json` (CMS store), `data/inquiries.log`, `uploads/cv/applications.csv` |
+| Web server | Apache 2.4 | `mod_deflate`, `mod_expires`, `mod_headers`; `AllowOverride All` |
+| Media pipeline | GD + `finfo` | MIME whitelist, 8 MB / 2 MB caps, WebP re-encode ≤1600 px @ q82 |
+| Frontend | HTML5, CSS3 (custom design system), Vanilla JS | RTL-first, mobile-first, no external libraries |
+| Auth | bcrypt + sessions | `password_verify`, `session_regenerate_id`, session-bound CSRF |
+| CI | GitHub Actions | `php -l` on PHP 8.2 (`shivammathur/setup-php@v2`) |
 
-**Admin panel** (`admin.php`)
+## Getting Started / Setup & Deployment
 
-- Password-protected (bcrypt hash, session-based auth with session ID regeneration on login).
-- Edit every text and image on the site from one screen — no code edits required.
-- Image uploads with MIME whitelisting, 8 MB limit, and automatic **optimization + WebP conversion** via the GD extension (downscale to ≤ 1600 px, quality 82).
-- Password-change form integrated into the panel.
-- The panel is intentionally unlinked from the public site; access it only via the direct URL.
+**Local development server:**
 
-**Content system**
-
-- A lightweight, database-free CMS backed by `data/content.json`. A dot-path helper `C('site.phone')` reads values with an automatic `{year}` placeholder, so templates stay clean and content stays editable.
-
-**Spam & abuse protection**
-
-- CSRF tokens on **every** form (contact, admin, and job application).
-- Hidden honeypot fields on all public forms — bots are silently handed a fake "success".
-- Input sanitization (`htmlspecialchars` + `trim`), strict email validation, and a redirect-to whitelist that blocks open-redirect attacks.
-
-**Polish**
-
-- Fully responsive, mobile-first, RTL-first layout with a custom design system (CSS variables for colors, spacing, type, shadows, motion).
-- Accessibility: semantic landmarks, ARIA labels, keyboard-focus outlines, and `prefers-reduced-motion` support.
-- Performance: GPU-friendly `transform`/`opacity` animations, a single shared `IntersectionObserver`, lazy-loaded media, and deferred non-critical JavaScript.
-
----
-
-## Tech Stack
-
-| Layer | Technology |
-| --- | --- |
-| Backend | PHP 8+ (procedural, **no framework**), file-based storage |
-| Storage | `data/content.json` + flat-file logs (CSV/TXT) — **no database required** |
-| Frontend | HTML5, CSS3 (custom design system), Vanilla JavaScript (no libraries) |
-| Server | Apache 2.4 (`mod_deflate`, `mod_expires`, `mod_headers`) or PHP built-in server |
-| Images | GD extension (`imagecreatefrom*` → WebP optimization) |
-| CI | GitHub Actions — `php -l` lint on PHP 8.2 for every push/PR to `main` |
-
----
-
-## Architecture
-
-The application is a set of **procedural PHP pages** that share two reusable partials:
-
-- `includes/header.php` — opens the session, seeds the CSRF token, loads the content system, and renders the header/nav. Pages declare `$page_title`, `$page_description`, and `$current_page` **before** including it so the header can render the correct title, meta description, and active nav state.
-- `includes/footer.php` — renders the footer (brand, quick links, contact info, social links), the shared certificate lightbox, and loads `assets/js/main.js`.
-
-Every page reads its copy and media through the `C()` content helper, which resolves dotted paths against `data/content.json`. Two shared form handlers power all public forms:
-
-- `includes/send-mail.php` — contact form handler (CSRF + honeypot + PRG + `mail()`, with a fail-safe spool to `data/inquiries.log`).
-- `includes/apply-job.php` — JSON endpoint for the job-application modal (CSRF + honeypot + rate limit + validated CV upload).
-
-The admin panel is a self-contained single file (`admin.php`) that renders recursive edit fields from the JSON tree, handles authenticated saves, and processes uploads.
-
-### Project Structure
-
-```
-realestate/
-├── .github/
-│   └── workflows/
-│       └── ci.yml                  # GitHub Actions: php -l lint (PHP 8.2)
-├── assets/
-│   ├── css/
-│   │   └── style.css               # Design system + all page styles (RTL, mobile-first)
-│   ├── images/                     # Static SVGs (hero layers, icons, favicon)
-│   ├── js/
-│   │   └── main.js                 # All interactivity (vanilla JS)
-│   └── videos/
-│       ├── about.mp4               # Company intro video
-│       └── captions.vtt            # Arabic captions for the video
-├── data/
-│   ├── admin.php                   # Admin password hash (git-ignored, auto-generated)
-│   └── content.json                # All site content (the CMS store)
-├── includes/
-│   ├── header.php                  # <head>, nav, session + CSRF bootstrap
-│   ├── footer.php                  # Footer, lightbox, script tag
-│   ├── content.php                 # C() content reader/writer helper
-│   ├── contact-form.php            # Reusable contact form partial (honeypot + CSRF)
-│   ├── send-mail.php               # Contact form handler (CSRF, PRG, spool)
-│   └── apply-job.php               # Job application endpoint (JSON, CV upload)
-├── uploads/
-│   ├── content/                    # Admin-uploaded images (PHP engine disabled)
-│   │   └── .htaccess               # Blocks script execution + listing
-│   └── cv/                         # Submitted CVs (PII — denied via web)
-│       └── .htaccess               # Require all denied
-├── index.php                       # Home
-├── about.php                       # About
-├── projects.php                    # Projects
-├── branches.php                    # Branches
-├── contact.php                     # Contact + employment
-├── admin.php                       # Admin panel (noindex, unlinked)
-├── .htaccess                       # gzip, cache headers for static assets
-├── .user.ini                       # PHP upload limits (16M/64M/256M)
-├── .gitignore
-├── CHANGELOG.md
-├── CONTRIBUTING.md
-├── LICENSE                         # MIT
-├── README.md
-└── SECURITY.md
+```bash
+php -S localhost:8000
+# http://localhost:8000/index.php  ...  http://localhost:8000/admin.php
 ```
 
-Runtime-generated files (git-ignored, created on first use):
+**Apache vhost (production):**
 
-- `data/inquiries.log` — appended when `mail()` fails, so no message is ever lost.
-- `uploads/cv/applications.csv` — structured log of job applications.
+```apache
+<VirtualHost *:80>
+    ServerName realestate.example.com
+    DocumentRoot "C:/path/to/realestate"
+    <Directory "C:/path/to/realestate">
+        AllowOverride All
+        Require all granted
+    </Directory>
+</VirtualHost>
+```
 
----
+**Deployment steps:**
 
-## Getting Started
-
-### Requirements
-
-- **PHP 8.0+** (8.2 recommended — the CI pipeline lints on 8.2). Required extensions: `fileinfo` (CV uploads), `gd` (image optimization; optional but recommended).
-- **MySQL is not required.** The portal stores all content in JSON and flat-file logs. There is no SQL schema to import.
-- **Web server**: Apache 2.4 with `AllowOverride All` (so `.htaccess` and `.user.ini` take effect) **or** the PHP built-in server for local development.
-- **Writable directories**: `uploads/`, `uploads/content/`, `uploads/cv/`, and `data/`.
-
-### Setup
-
-1. **Place the files in your web root.** Point your Apache vhost's `DocumentRoot` (or a subdirectory like `public_html/`) at the project folder.
-
-2. **Verify server configuration.** Apache must have `AllowOverride All` so the shipped `.htaccess` files (gzip, caching, and the uploads security rules) are honored. On shared hosting this is usually the default.
-
-3. **Set up the admin password.**
-   - `data/admin.php` is created automatically on first access with a default hash for password `admin123`.
-   - **Change it immediately** — either from the panel's "Security" section, or by regenerating the hash:
-     ```bash
-     php -r "echo password_hash('YourStrongPassword', PASSWORD_DEFAULT);"
-     ```
-     then replace the value in `data/admin.php`.
-   - Keep `data/admin.php` out of version control (already covered by `.gitignore`).
-
-4. **Set permissions.** Ensure the web server can write to `data/`, `uploads/content/`, and `uploads/cv/`:
+1. **No database import required.** There is no SQL schema in the repository; the content store ships as `data/content.json` and the credential file is generated on first access.
+2. **Configure admin credentials.** On first hit, `admin.php` writes `data/admin.php` containing a bcrypt hash. Replace it immediately by generating your own:
+   ```bash
+   php -r "echo password_hash('YourStrongPassword', PASSWORD_DEFAULT), PHP_EOL;"
+   ```
+   Paste the printed hash into `data/admin.php`, or rotate it later from the panel's Security section. This file is git-ignored and holds authentication state only — never commit it.
+3. **Set filesystem permissions** so the web server can write the content store and ingested media:
    ```bash
    chmod 755 data uploads uploads/content uploads/cv
    # or, where the server user must write:
    chmod 775 data uploads/content uploads/cv
    ```
-   `uploads/cv/` is blocked from web access entirely by its `.htaccess`, so CVs (personal data) stay server-side only.
+4. **Verify server directives.** `AllowOverride All` is mandatory so the root `.htaccess` (gzip, cache headers) and the `.user.ini` upload limits take effect. `mod_rewrite` is not required — entry points are flat `.php` URLs.
+5. **Configure the recipient inbox.** In `includes/send-mail.php`, replace the `$to` placeholder with your real address; `mail()` needs a configured sendmail/SMTP stack, otherwise messages spool to `data/inquiries.log` instead of being lost.
 
-5. **Configure the recipient email.** Open `includes/send-mail.php` (line ~65) and replace `info@example.com` with your real inbox. `mail()` requires a configured `sendmail`/SMTP stack in `php.ini`; on managed hosting it is usually pre-configured.
+## Security & Governance
 
-6. **(Recommended) Hardening for mail.** Add SPF/DKIM DNS records for your domain to keep replies out of spam, or swap `mail()` for PHPMailer + SMTP (noted as a TODO inside `send-mail.php`).
-
-### Local Development
-
-```bash
-# from the project root — PHP built-in server
-php -S localhost:8000
-```
-
-Then open:
-
-- http://localhost:8000/index.php
-- http://localhost:8000/about.php
-- http://localhost:8000/projects.php
-- http://localhost:8000/branches.php
-- http://localhost:8000/contact.php
-- http://localhost:8000/admin.php
-
-> Note: `mail()` typically does **not** work under `php -S` without a local mail setup — messages will fall back to `data/inquiries.log`, which is exactly what the spool is for.
-
----
-
-## Configuration
-
-### Admin Credentials
-
-| Setting | Where | Notes |
-| --- | --- | --- |
-| Admin password | `data/admin.php` | bcrypt hash; default `admin123` — **must be changed on first login** |
-| Change password | Admin panel → *Security* | Writes a fresh hash back to `data/admin.php` |
-| Session | PHP `$_SESSION` | Session ID regenerated after login (`session_regenerate_id`) |
-
-### Uploads
-
-| Setting | Location | Value |
-| --- | --- | --- |
-| Max file size (images) | `admin.php` | 8 MB |
-| Max CV size | `includes/apply-job.php` | 2 MB |
-| Allowed CV formats | `includes/apply-job.php` | PDF, DOC, DOCX (validated by extension **and** MIME) |
-| Allowed image formats | `admin.php` | PNG, JPG, WEBP, GIF, SVG (MIME-checked) |
-| PHP upload limits | `.user.ini` | `upload_max_filesize = 16M`, `post_max_size = 64M`, `max_file_uploads = 40` |
-| Output format | `admin.php` | Uploads auto-converted to WebP (≤ 1600 px) when GD is available |
-
-Content itself (brand name, phone, address, hours, map embed, social links, project/branch items, hero slides, etc.) is edited from the admin panel and persisted to `data/content.json`.
-
----
-
-## Security Notes
-
-- **CSRF protection** — every form embeds a session-bound token (`bin2hex(random_bytes(32))`), verified with `hash_equals()`. Tokens cover the contact form, the admin login/save forms, and the job-application endpoint.
-- **Honeypot fields** — invisible fields (`website_url`, `company_url`) trip bots into receiving a fake success while the real submission is discarded.
-- **Post/Redirect/Get** — contact submissions redirect after handling, preventing duplicate sends on refresh.
-- **Input handling** — all user input is trimmed and escaped (`htmlspecialchars`), emails are validated with `FILTER_VALIDATE_EMAIL`, and the CV endpoint also enforces a 10-second rate limit.
-- **Uploads hardening** — extension + MIME whitelists (`finfo`), size limits, and server-generated filenames. `uploads/content/.htaccess` disables the PHP engine, blocks script extensions (`.php`, `.phtml`, `.phar`, `.cgi`, …), forbids directory listing, and sends `X-Content-Type-Options: nosniff`. `uploads/cv/.htaccess` denies all web access (PII).
-- **Admin access** — the panel is unlinked, sends `noindex, nofollow`, and its credential file (`data/admin.php`) is git-ignored. Login failures are rate-friendly and session IDs rotate on success.
-- **Open-redirect prevention** — `redirect_to` is validated against an explicit allowlist.
-- **Sensitive files** — `data/` receives a `Require all denied` + `Options -Indexes` `.htaccess` automatically when first needed, and `uploads/cv/` is unreachable over HTTP.
-- **Resilience** — if `mail()` fails, the message is appended to `data/inquiries.log` rather than silently dropped.
-
----
-
-## Contributing
-
-Contributions are welcome. Please read [`CONTRIBUTING.md`](CONTRIBUTING.md) for the code of conduct, PR guidelines, and commit style. Do **not** report security issues in public issues — see [`SECURITY.md`](SECURITY.md).
-
----
+- **CSRF** — every state-changing form (contact, job application, admin login/save) embeds a session-bound token seeded via `bin2hex(random_bytes(32))` and verified with `hash_equals()`; the admin panel uses a separate `admin_csrf` token.
+- **Honeypot fields** — invisible `website_url` / `company_url` fields trip bots into receiving a fabricated success response while the submission is discarded.
+- **Upload restrictions** — extension + MIME whitelists (`finfo`), hard size caps, and server-generated filenames eliminate user-controlled paths and file types.
+- **`.htaccess` hardening** — `uploads/content/.htaccess` denies script extensions (`.php`, `.phtml`, `.phar`, `.cgi`, …), disables the PHP engine per-module, forbids directory listing, and sends `X-Content-Type-Options: nosniff`. `uploads/cv/.htaccess` issues `Require all denied` (CVs are PII and unreachable over HTTP).
+- **Credential file protection** — `data/admin.php` (bcrypt hash) is git-ignored and `data/` receives an auto-created `Require all denied` + `Options -Indexes` `.htaccess`; the admin panel is unlinked from the public site and emits `noindex, nofollow`.
+- **Input handling** — all output is escaped (`htmlspecialchars` + `ENT_QUOTES`), emails pass `FILTER_VALIDATE_EMAIL`, and the redirect target is validated against an explicit allowlist to prevent open redirects.
+- **Abuse controls** — the CV endpoint enforces a 10-second per-session rate limit; contact submissions follow Post/Redirect/Get to prevent duplicate sends.
+- **Resilience** — failed `mail()` deliveries are appended to `data/inquiries.log` rather than silently dropped.
 
 ## License
 
-Distributed under the [MIT License](LICENSE).
-
----
-
-## Security
-
-To report a vulnerability, please follow the private reporting process in [`SECURITY.md`](SECURITY.md) — do not open a public issue.
+MIT License — Copyright © 2026 Hamed Elaraby
