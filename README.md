@@ -1,6 +1,50 @@
 # EstateEngine-Portal
 
-> A production-grade, Arabic (RTL) real-estate CRM & listing engine built on procedural, framework-free PHP with a file-backed content store and an embedded CMS administration surface — composed of a site/branch/project listing data model, a secured media-ingestion pipeline, and defense-in-depth request handling over Apache.
+> A framework-free PHP real-estate portal with an Arabic (RTL) site/branch/project listing model, a file-backed content store, an embedded CMS administration surface, a secured media-ingestion pipeline, and defense-in-depth request handling over Apache.
+
+## At a Glance
+
+| | |
+| --- | --- |
+| Domain | Real-estate listings, branches and content management (Arabic RTL) |
+| Architecture | Flat procedural PHP — six entry points, shared includes, file-backed store |
+| Backend | PHP 8.2+ — no framework, no ORM, no database server |
+| Frontend | Server-rendered HTML5/CSS3 design system · vanilla JS · RTL-first |
+| Storage | JSON file store (`data/content.json`) — atomic, no SQL |
+| Admin CMS | Built-in `admin.php` — bcrypt + sessions + session-bound CSRF |
+| Security | CSRF tokens, honeypots, MIME/extension whitelists, size caps, Apache hardening |
+| Quality | CI runs `php -l` lint across the tree on PHP 8.2 |
+
+## What It Solves
+
+- A real-estate company maintains site, branch, and project content in Arabic without a CMS server or a relational database.
+- Editors update every text and image leaf through a password-gated admin surface; changes persist atomically to a JSON store.
+- Media intake is hardened — server-generated filenames, `finfo` MIME whitelist, size caps, and GD downscaling/WebP re-encode.
+- Public forms (contact, job applications) are protected by CSRF tokens, honeypots, and rate limits, with fail-safe spooling when mail delivery fails.
+- Apache layers (gzip, caching, per-directory `.htaccess`) harden uploads and the data directory.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Client[Browser - Arabic RTL] --> Apache[Apache 2.4 .htaccess + .user.ini]
+    Apache --> Pages[index / projects / branches / about / contact / admin]
+    Pages --> Inc[Shared includes - session / CSRF / content helper]
+    Inc --> Store[data/content.json]
+    Admin[admin.php CMS] --> Store
+    Admin --> Uploads[uploads/content]
+    Contact[contact.php] --> Mail[send-mail - mail / spool to inquiries.log]
+    Apply[apply-job.php] --> CV[uploads/cv + applications.csv]
+    CI[GitHub Actions] -. php -l .-> Pages
+```
+
+## Engineering Highlights
+
+- **File-backed CMS** — the entire editable site lives in one JSON document resolved through a dot-path accessor, written atomically.
+- **Defense-in-depth media intake** — MIME whitelist via `finfo`, hard size caps, server-generated filenames, GD re-encode to WebP.
+- **CSRF + honeypot + rate limits** on every state-changing form and JSON endpoint.
+- **Private-by-default CV storage** — `uploads/cv` issues `Require all denied`; CVs are never reachable over HTTP.
+- **Zero dependencies** — no framework, no build step, no database server; flat `.php` entry points under Apache.
 
 ## Tech Stack Badges
 
