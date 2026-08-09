@@ -59,6 +59,7 @@ flowchart LR
 ## Tech Stack Badges
 
 [![CI](https://github.com/wehamed/estateengine-portal/actions/workflows/ci.yml/badge.svg)](https://github.com/wehamed/estateengine-portal/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/wehamed/estateengine-portal?style=flat-square)](https://github.com/wehamed/estateengine-portal/releases)
 [![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?style=flat-square&logo=php&logoColor=white)](#stack-infrastructure-matrix)
 [![Apache](https://img.shields.io/badge/Apache-2.4-1B4B7A?style=flat-square&logo=apache&logoColor=white)](#stack-infrastructure-matrix)
 [![Storage](https://img.shields.io/badge/Storage-JSON%20file--backed-blue?style=flat-square)](#stack-infrastructure-matrix)
