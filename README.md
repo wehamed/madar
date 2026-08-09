@@ -23,6 +23,16 @@
 - Public forms (contact, job applications) are protected by CSRF tokens, honeypots, and rate limits, with fail-safe spooling when mail delivery fails.
 - Apache layers (gzip, caching, per-directory `.htaccess`) harden uploads and the data directory.
 
+## Screenshots
+
+Captured against the included demo content store (`data/content.json`) using the documented `php -S` dev server.
+
+| | |
+| --- | --- |
+| ![Home](screenshots/home.png) | ![Projects](screenshots/projects.png) |
+| ![Branches](screenshots/branches.png) | ![About](screenshots/about.png) |
+| ![Contact](screenshots/contact.png) | ![Admin login](screenshots/admin.png) |
+
 ## Architecture
 
 ```mermaid
