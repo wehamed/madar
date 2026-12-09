@@ -2,7 +2,7 @@
 
 ![Madar | Bin Faraj](docs/brand/social-preview.png)
 
-[Project overview on Bin Faraj](https://binfaraj.tashgil.com/en/#project-madar) ? Former repository name: `estateengine-portal`.
+[Project overview on Bin Faraj](https://binfaraj.tashgil.com/en/#project-madar) · Former repository name: `estateengine-portal`.
 
 **Evidence note:** This README describes the source repository; it is not independent production acceptance or proof of live customer outcomes.
 
