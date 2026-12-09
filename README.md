@@ -1,4 +1,10 @@
-# EstateEngine-Portal
+# Madar | ???? ??????
+
+![ Madar ? Bin Faraj](docs/brand/social-preview.png)
+
+[Project overview on Bin Faraj](https://binfaraj.tashgil.com/en/#project-madar) ? Former repository name: `estateengine-portal`.
+
+**Evidence note:** This README describes the source repository; it is not independent production acceptance or proof of live customer outcomes.
 
 > A framework-free PHP real-estate portal with an Arabic (RTL) site/branch/project listing model, a file-backed content store, an embedded CMS administration surface, a secured media-ingestion pipeline, and defense-in-depth request handling over Apache.
 
@@ -58,8 +64,8 @@ flowchart LR
 
 ## Tech Stack Badges
 
-[![CI](https://github.com/wehamed/estateengine-portal/actions/workflows/ci.yml/badge.svg)](https://github.com/wehamed/estateengine-portal/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/wehamed/estateengine-portal?style=flat-square)](https://github.com/wehamed/estateengine-portal/releases)
+[![CI](https://github.com/wehamed/madar/actions/workflows/ci.yml/badge.svg)](https://github.com/wehamed/madar/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/wehamed/madar?style=flat-square)](https://github.com/wehamed/madar/releases)
 [![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?style=flat-square&logo=php&logoColor=white)](#stack-infrastructure-matrix)
 [![Apache](https://img.shields.io/badge/Apache-2.4-1B4B7A?style=flat-square&logo=apache&logoColor=white)](#stack-infrastructure-matrix)
 [![Storage](https://img.shields.io/badge/Storage-JSON%20file--backed-blue?style=flat-square)](#stack-infrastructure-matrix)
