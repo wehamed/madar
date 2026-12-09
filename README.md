@@ -1,6 +1,6 @@
-# Madar | ???? ??????
+# Madar | مدار العقار
 
-![ Madar ? Bin Faraj](docs/brand/social-preview.png)
+![Madar | Bin Faraj](docs/brand/social-preview.png)
 
 [Project overview on Bin Faraj](https://binfaraj.tashgil.com/en/#project-madar) ? Former repository name: `estateengine-portal`.
 
